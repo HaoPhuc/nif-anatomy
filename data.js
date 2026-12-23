@@ -208,7 +208,7 @@
     ['LM1', 'Bendable mirror at the far end', 'S13'], ['LM2 and LM3', 'Beside the switch', 'S13'], ['LM4 and the next', 'Two mirrors in the switchyard', 'S13'], ['In the target bay', '2 or 3 more. LM8 is the last', 'S13'], ['Drawn after the laser', 'LM4, LM5, LM7 and LM8', a]
   ], 'LM1 changes shape to correct errors in the beam. LM8 is the last mirror and points the beam at the chamber centre.', { countNote: 'The number after the switchyard differs from beam to beam.' });
   sheet('mirrors', 'Mirror', [['Shape drawn', 'Square plate', a], ['Angles', 'Schematic', a]], 'The real mirrors are coated for infrared light.');
-  part('pathLight', 'Light path', 'laser', 1, 'Follow one beam. Orange stands for infrared light and violet for ultraviolet. Both are invisible in reality.', [
+  part('pathLight', 'Light path', 'laser', 1, 'Follow one beam. Brick red stands for infrared light and violet for ultraviolet. Both are invisible in reality.', [
     ['Total path', '1,500 m', 'S9'], ['Main amplifier passes', '4', 'S13'], ['Power amplifier passes', '2', 'S13'], ['Passes drawn', 'On top of each other', a], ['Colour change', 'In the final optics', 'S13']
   ], 'Order: filter, power amplifier, switch, main amplifier four times, switch, power amplifier, filter, mirrors, final optics, target.');
   sheet('pathLight', 'Infrared beam', [['Wavelength', '1,053 nm', 'S23'], ['Energy, all beams, 2008 test', '4.2 MJ', 'S13']], 'Only part of the infrared energy becomes ultraviolet light.');

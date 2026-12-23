@@ -27,6 +27,9 @@
 .stage-badge{position:absolute;z-index:3;left:24px;bottom:60px;width:min(222px,calc(50% - 250px));pointer-events:none;color:var(--stage-ink,var(--ink));font:400 12px/1.4 var(--sans)}
 .stage-badge b{display:block;font-weight:600;font-size:13px;margin-bottom:3px}
 .stage-badge span{color:var(--badge-muted)}
+.stage-badge:before{content:'';position:absolute;z-index:-1;inset:-6px -9px;border-radius:9px;background:var(--badge-back,#10141bb8)}
+:root.greyscale{--badge-back:#fffffed0}
+:root.blueprint{--badge-back:#1d4f8fcc}
 #card .stage-badge #badgeScale{display:none}
 :root{--badge-muted:#a9b4c4}
 :root.greyscale{--stage-ink:#1a1a1a;--badge-muted:#4c4c49}
@@ -51,6 +54,12 @@
  .blueprint .stage-badge{left:34px;bottom:auto}
  #card.inspecting .stage-badge{top:calc(var(--bar-height,90px) + 4px)}
 }
+@media(max-width:960px){
+ .stage-badge{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+ .stage-badge b{margin:0}
+ #card .stage-badge.scaled #badgeScale{display:flex;align-items:center;gap:6px;background:none;padding:3px 0;margin:0;font-size:12px;color:var(--stage-ink,var(--ink))}
+ #card .stage-badge #badgeScale i{border-color:currentColor}
+}
 @media(max-width:660px){
  #toolbar .stagebar .stage-btn{align-items:center;padding:4px 9px;font-size:13px}
  #toolbar .stage-btn .full,#toolbar .stage-btn small{display:none}
@@ -67,10 +76,11 @@
 #card .triad {background:#0e1118de;border:1px solid #ffffff24;border-radius:50%;pointer-events:auto}
 #triad [data-view]{cursor:pointer;pointer-events:all}
 #triad text {font:700 12px var(--sans)}
-#card #fallback:not([hidden]){display:block}
+#card #fallback:not([hidden]){display:block;position:absolute;inset:45% 24px auto;text-align:center;z-index:5}
 #card #fallback[hidden],#card [hidden],#inspPanel [hidden]{display:none!important}
 #overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;stroke:var(--hi);fill:var(--hi)}
 #tip,#notice{position:absolute;pointer-events:none;background:#10141bed;border:1px solid var(--edge);color:var(--ink);border-radius:8px;padding:7px 10px;z-index:6;font-size:13px}
+#tip{opacity:1;transform:none;white-space:nowrap}
 #notice{bottom:15%;left:50%;transform:translateX(-50%)}
 #bOuterVessel[aria-pressed=true] .slash{display:none}
 #bOuterVessel .slash{stroke-width:2}
@@ -146,6 +156,7 @@
 #dialog h3{margin:18px 0 6px}
 #dialog p{margin:0 0 15px}
 .large{--ui-scale:1.15}
+.large #inspPanel{zoom:1.12}
 #card .phoneSpread,#record .phoneSpread{display:none}
 @container (max-width:740px){
  #card.inspecting .viewbar{display:none}

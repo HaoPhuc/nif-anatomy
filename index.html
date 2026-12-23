@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="workspace.css">
 <link rel="stylesheet" href="nif.css">
 <script>
-(function(){var v={lab:1,greyscale:1,blueprint:1,dark:1},m=/[?#&]theme=([a-z]+)/.exec(location.hash+'&'+location.search),t=m&&m[1]==='drawing'?'lab':m&&v[m[1]]?m[1]:null;if(!t)try{var s=localStorage.getItem('anatomy-theme');if(s&&v[s])t=s}catch(e){}t=t||'lab';var r=document.documentElement;r.dataset.theme=t;r.classList.toggle('holo',t==='dark');r.classList.toggle('greyscale',t==='greyscale');r.classList.toggle('blueprint',t==='blueprint');r.classList.remove('t-drawing','t-greyscale','t-blueprint','t-dark');r.classList.add(t==='lab'?'t-drawing':'t-'+t)})();
+(function(){var v={lab:1,greyscale:1,blueprint:1,dark:1},m=/[?#&]theme=([a-z]+)/.exec(location.hash+'&'+location.search),t=m&&m[1]==='drawing'?'lab':m&&v.hasOwnProperty(m[1])?m[1]:null;if(!t)try{var s=localStorage.getItem('anatomy-theme');if(s&&v.hasOwnProperty(s))t=s}catch(e){}t=t||'lab';var r=document.documentElement;r.dataset.theme=t;r.classList.toggle('holo',t==='dark');r.classList.toggle('greyscale',t==='greyscale');r.classList.toggle('blueprint',t==='blueprint');r.classList.remove('t-drawing','t-greyscale','t-blueprint','t-dark');r.classList.add(t==='lab'?'t-drawing':'t-'+t)})();
 </script>
 <script src="vendor/three.min.js"></script>
 </head>
@@ -136,7 +136,7 @@
       <div id="tip" class="tip" hidden></div>
       <p id="viewDesc" class="sr-only"></p>
 </figure>
-  <div class="grip right" data-panel="insp" role="separator" aria-orientation="vertical" aria-label="Width of the panel" tabindex="0" title="Drag to size the panel · double-click for the default"></div>
+  <div class="grip right" data-panel="insp" role="separator" aria-orientation="vertical" aria-label="Width of the panel" title="Drag to size the panel · double-click for the default"></div>
   <aside class="panel insp" id="inspPanel" aria-label="Inspector" data-tab="machine">
     <div class="panel-head">
       <div class="head-row">
@@ -348,7 +348,7 @@ const MATTE = new Set(['accent', 'concrete', 'ice', 'crystal', 'crystal2', 'slab
 const LIGHT_BLUEPRINT = { uv: '#d9ccff', ir: '#ffd79a' };
 const GREYS = { dark: 0.55, uranium: 0.6, dopedDiamond: 0.66, accent: 0.72, silicon: 0.76, copper: 0.8, steel2: 0.86, concrete: 0.86, slab: 0.88, gold: 0.9, crystal2: 0.9 };
 const HOLO_COLOR = new THREE.Color('#3880d2'), HOLO_SILVER = new THREE.Color('#b0bde2'), SILVER_TONES = new Set(['steel', 'steel2', 'alu', 'mirror']);
-let activeTheme = document.documentElement.dataset.theme in THEMES ? document.documentElement.dataset.theme : 'lab';
+let activeTheme = Object.hasOwn(THEMES, document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'lab';
 let holo = activeTheme === 'dark', greyscale = activeTheme === 'greyscale', blueprint = activeTheme === 'blueprint';
 function toneColorFor(tone, theme) {
   const c = new THREE.Color(TONES[tone] || '#cccccc');
@@ -905,7 +905,7 @@ function axes(){
   `<g stroke="${c}"><circle data-view="${neg}" fill="none" cx="${-27*x}" cy="${-27*y}" r="4"/><path d="M0 0L${27*x} ${27*y}" stroke-width="2"/><g data-view="${pos}" transform="translate(${27*x} ${27*y})"><circle r="8" fill="${c}"/><text stroke="none" text-anchor="middle" fill="#fff" y="3">${l}</text></g></g>`).join('');
  const [lbl,width]=scaleBar(65);
  for(const id of ['scale2','badgeScale']){const [bar,text]=$(id).children;bar.style.width=width+'px';bar.style.display=width?'':'none';text.textContent=lbl}
- if(blueprint)renderDraft(lbl);
+ if(blueprint)renderDraft(lbl,width);
 }
 // The longest 1, 2 or 5 step that fits in `room` pixels, in the unit that suits the size on screen.
 function scaleBar(room){
@@ -914,7 +914,7 @@ function scaleBar(room){
  const [k,unit]=val>=.999?[1,'m']:val>=.00999?[100,'cm']:val>=.000999?[1e3,'mm']:[1e6,'µm'];
  return [Number((val*k).toPrecision(3))+' '+unit,val/per*ppwNow()];
 }
-function renderDraft(scaleLabel){
+function renderDraft(scaleLabel,barWidth=0){
  const d=$('draft'),w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
  const bottom=matchMedia('(min-width:961px)').matches?$('statbar').offsetHeight:0;
  const pad=12,bw=Math.min(250,w-36),bh=54,bx=w-pad-bw,by=h-bottom-pad-bh;
@@ -924,7 +924,8 @@ function renderDraft(scaleLabel){
   +`<g transform="translate(${bx},${by})" fill="#eef4ff"><rect width="${bw}" height="${bh}" fill="#123156cc" stroke="#eef4ff" stroke-opacity="0.65"/>`
   +`<line x1="0" y1="27" x2="${bw}" y2="27" stroke="#eef4ff" stroke-opacity="0.35"/>`
   +`<text class="dl-left" x="10" y="14" font-size="11" font-weight="700" letter-spacing="0.05em">NIF · ${here().name.toUpperCase()}</text>`
-  +`<text class="dl-left" x="10" y="40" font-size="10" opacity="0.86">${here().perUnit?'Scale ':''}${scaleLabel}</text>`
+  +`<text class="dl-left" x="10" y="40" font-size="10" opacity="0.86">${scaleLabel}</text>`
+  +(barWidth?`<path class="dl-bar" d="M58 36v5h${barWidth.toFixed(1)}v-5" fill="none" stroke="#eef4ff" stroke-width="1.2"/>`:'')
   +`<text class="dl-right" x="${bw-10}" y="40" font-size="10" opacity="0.86">Reference only</text></g>`;
 }
 
@@ -1070,7 +1071,7 @@ const nameOf = (hit) => {
 // at the chamber centre, so the jump from 10 m to 11 mm is seen as one.
 let pending = null;
 function setStage(id, o = {}) {
-  if (!STAGE[id]) return;
+  if (!Object.hasOwn(STAGE, id)) return;
   if (id === state.stage && !pending) return;
   pending = null;
   if (iso.part) endInspect();
@@ -1085,6 +1086,7 @@ function setStage(id, o = {}) {
 function commitStage(id, quiet) {
   pending = null;
   state.stage = id;
+  setHover(null); hoverAt = null;
   state.select = state.selPiece = state.hover = null;
   iso.saved = null; iso.history = [];
   state.ep = 0; state.explode = false; state.cut = !!here().cut;
@@ -1133,7 +1135,7 @@ function setExplode(on,frame=true) {ov.dirty = true;
   $('bCut').setAttribute('aria-pressed',String(state.cut&&!on));
   $('bExplode').setAttribute('aria-pressed', String(state.explode));
   $('spreadWrap').hidden = !state.explode;
-  announce(state.explode ? 'Exploded' : 'Assembled');
+  announce(state.explode ? 'Exploded' : state.cut ? 'Front opened' : 'Assembled');
   // An explicit action may move the camera; once the user has turned the view, it stays where they put it.
   if (iso.part) frameIsolated(0.6); else if (frame&&homed) {frameParts(homePieces(),1.08);startGlide(.8)}
   dirty = true;
@@ -1180,7 +1182,8 @@ function endInspect() {
   Object.assign(iso, { part: null, focus: null, apart: false, step: null, pins: [], hot: null, history: [] });
   state.select = was;
   refreshPieces(); refreshLit(); renderIsobar(); renderList(); renderRecord();
-  if (iso.saved) { const {az,el}=goal;setTo(goal, iso.saved);if(az!==goal.az||el!==goal.el){goal.az=az;goal.el=el;frameParts(homePieces(),1.08);} startGlide(1.2); }focusRecord();
+  if (iso.saved) { const {az,el}=goal;setTo(goal, iso.saved);if(az!==goal.az||el!==goal.el){goal.az=az;goal.el=el;frameParts(homePieces(),1.08);} startGlide(1.2); } else homeView();
+  focusRecord();
   announce('Back to the assembly');
 }
 function setFocus(pc) {
@@ -1221,7 +1224,7 @@ function setApart(on) {
   frameIsolated(0.8);
   announce(iso.apart ? 'Taken apart' : 'Put back together');
 }
-function setBeams(on){state.beams=!!on;$('beamSwitch').setAttribute('aria-checked',String(state.beams));dirty=true;ov.dirty=true}
+function setBeams(on){if(state.beams!==!!on){state.beams=!!on;announce(on?'Beams shown':'Beams hidden')}$('beamSwitch').setAttribute('aria-checked',String(state.beams));dirty=true;ov.dirty=true}
 $('beamSwitch').onclick=()=>{if(BEAM_PARTS.has(state.select))select(null);setBeams(!state.beams)};
 function setMode(mode,frame=true){state.cut=mode==='cut';setExplode(mode==='explode',frame)}
 function setStep(n) {
@@ -1379,6 +1382,7 @@ function setVisibility(parts, show) {
     ov.dirty = true;
   }
   state.hover = null;
+  if (iso.part && hiddenParts.has(iso.part)) endInspect();
   if (hiddenParts.has(state.select)) select(null);
   else { refreshLit(); renderList(); }
 }
@@ -1434,7 +1438,7 @@ function renderList(){
   caret.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();head.click()}};
   for(const p of parts){
    const b=el('li','ti'),name=el('span','name'),n=piecesOf.get(p.id).length;
-   b.dataset.part=p.id;b.tabIndex=0;b.setAttribute('aria-selected',state.select===p.id);
+   b.dataset.part=p.id;b.tabIndex=0;if(state.select===p.id)b.setAttribute('aria-current','true');
    b.classList.toggle('muted-row',hiddenParts.has(p.id));
    name.append(el('span','n',String(DOCS.PARTS.indexOf(p)+1).padStart(2,'0')),el('span','nm',p.name),el('span','cnt','×'+n));
    const facts=el('span','facts'),basis=el('span','basis '+p.basis);
@@ -1523,7 +1527,7 @@ function reference(){
   for(const p of DOCS.PARTS.filter(p=>p.stage===st.id)){box.append(el('h3','',p.name),el('p','',p.what),...tables(p));if(p.know)box.append(el('p','',p.know))}
  }
  box.append(el('h2','','Sub-parts'));
- for(const d of Object.values(DOCS.SUBDOCS))box.append(el('h3','',d.title),specTable(d.rows||[]),el('p','',d.note||''));
+ for(const [key,d] of Object.entries(DOCS.SUBDOCS)){const names=[...new Set(Object.entries(DOCS.SUBMAP).filter(([,v])=>v===key).map(([k])=>DOCS.PARTS.find(p=>p.id===k.split('|')[0]).name))];box.append(el('h3','',names.join(' and ')+': '+d.title),specTable(d.rows||[]),el('p','',d.note||''))}
  box.append(el('h2','','Not drawn'));
  for(const [name,why,t] of DOCS.NOT_DRAWN){const row=el('p','',name+': '+why+' ');row.append(chip(t));box.append(row)}
  box.append(el('h2','','Sources'));
@@ -1592,7 +1596,7 @@ function initWorkspace(){
   openDialog('Separation reference',info);
  };
  $('tsDocs').onclick=()=>{
-  const doc='<!doctype html><meta charset="utf-8"><title>NIF · Study reference</title><style>body{max-width:50em;margin:auto;padding:2em;font:16px/1.5 system-ui}td{padding:6px;border-bottom:1px solid #ccc}.chip{margin-left:1em;font-size:smaller;color:#356}h2,h3{break-after:avoid}tr{break-inside:avoid}</style>'+reference().outerHTML;
+  const doc='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NIF · Study reference</title><style>body{max-width:50em;margin:auto;padding:2em;font:16px/1.5 system-ui}td{padding:6px;border-bottom:1px solid #ccc}.chip{margin-left:1em;font-size:smaller;color:#356}h2,h3{break-after:avoid}tr{break-inside:avoid}</style>'+reference().outerHTML;
   const url=URL.createObjectURL(new Blob([doc],{type:'text/html'}));$('tsDocs').href=url;setTimeout(()=>URL.revokeObjectURL(url),20000);
  };
  for(const [id,panel] of [['bPanels','insp'],['bTopFold','top'],['openTop','top'],['openInsp','insp']])$(id).onclick=()=>fold(panel,!app.classList.contains('fold-'+panel));
@@ -1604,9 +1608,10 @@ function initWorkspace(){
  for(const [id,target] of [['bLook','looks'],['bViews','viewMenu']]){
   const close=()=>{$(target).hidden=true;$(id).setAttribute('aria-expanded','false')};
   $(id).onclick=()=>{if(!$(target).hidden)close();else{$(target).hidden=false;$(id).setAttribute('aria-expanded','true');
-    if(id==='bLook')$('looks').querySelector('[aria-checked=true]').focus({preventScroll:true});
+    (id==='bLook'?$('looks').querySelector('[aria-checked=true]'):$('viewMenu').querySelector('button')).focus({preventScroll:true});
   }};
-  if(id==='bLook')document.addEventListener('focusin',e=>{if(!$(id).parentNode.contains(e.target))close()});
+  $(target).addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||id==='bLook')return;e.preventDefault();const all=[...$(target).querySelectorAll('button')];all[(all.indexOf(document.activeElement)+d+all.length)%all.length].focus()});
+  document.addEventListener('focusin',e=>{if(!$(id).parentNode.contains(e.target)&&!$(target).contains(e.target))close()});
   document.addEventListener('click',e=>{if(!$(id).contains(e.target))close()});
  }
  document.addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v)preset(v.dataset.view)});
@@ -1628,7 +1633,7 @@ function initWorkspace(){
   const row=el('p','',TONE_NAMES[tone]);row.style.borderLeft='12px solid '+TONES[tone];row.style.paddingLeft='10px';return row
  }));
  $('bSettings').onclick=()=>{
-  const labels=[['Enlarge text',app.classList.contains('large'),v=>app.classList.toggle('large',v)],['Single-letter shortcuts',shortcuts,v=>shortcuts=v],['Ghost surrounding parts',iso.context,setGhost]];
+  const labels=[['Enlarge text and tools',app.classList.contains('large'),v=>app.classList.toggle('large',v)],['Single-letter shortcuts',shortcuts,v=>shortcuts=v],['Ghost surrounding parts',iso.context,setGhost]];
   openDialog('Settings',...labels.map(([text,val,change])=>{const l=el('label'),x=el('input');x.type='checkbox';x.checked=val;x.onchange=()=>change(x.checked);l.append(x,text);return l}));
  };
  setupInput();
@@ -1645,11 +1650,11 @@ function setupInput(){
   const execute=()=>{
    const q=input.value.toLowerCase().replace(/[.!?]/g,'').trim();
    const part=q.replace(/^(inspect|show|select|open) (the )?/,'');
-   const place=DOCS.STAGES.find(x=>[x.name.toLowerCase(),x.name.toLowerCase()+' view'].includes(part));
-   if(place){$('dialog').close();setStage(place.id,{zoom:true});return}
-   const p=DOCS.PARTS.find(p=>part.length>=3&&p.name.toLowerCase().includes(part));
-   if(p){$('dialog').close();if(q.startsWith('select ')){endInspect();select(p.id)}else inspect(p.id);return}
    if(Object.hasOwn(actions,q)&&$(actions[q]).getClientRects().length){$('dialog').close();$(actions[q]).click();return}
+   const place=!/^(inspect|select) /.test(q)&&DOCS.STAGES.find(x=>[x.name.toLowerCase(),x.name.toLowerCase()+' view'].includes(part));
+   if(place){$('dialog').close();setStage(place.id,{zoom:true});return}
+   const p=DOCS.PARTS.find(p=>p.name.toLowerCase()===part)||DOCS.PARTS.find(p=>p.id.toLowerCase()===part)||DOCS.PARTS.find(p=>part.length>=3&&p.name.toLowerCase().includes(part));
+   if(p){$('dialog').close();if(q.startsWith('select ')){endInspect();select(p.id)}else inspect(p.id);return}
    note.textContent='Try a component name, a view such as “target”, or a visible diagram control.';
   };
   run.onclick=execute;input.onkeydown=e=>{if(e.key==='Enter')execute()};
@@ -1758,7 +1763,8 @@ function withTerms(text, used = new Set()) {
 let recordOf = null;
 function focusRecord(){const title=record.querySelector('h2');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}}
 function renderRecord() {
-  const box = record, id = iso.part || state.select, p = id && partById.get(id);
+  const box = record, id = iso.part || state.select, p = id && partById.get(id), held = box.contains(document.activeElement);
+  if (held) queueMicrotask(() => { if (document.activeElement === document.body) record.querySelector('h2') ? focusRecord() : canvas.focus({ preventScroll: true }); });
   box.replaceChildren();
   $('inspBody').classList.toggle('has-record', !!p);
   if (id !== recordOf) { recordOf = id; $('inspBody').scrollTop = 0; } // a new record starts at its title
@@ -1934,8 +1940,8 @@ function linkOf() {
   if(!state.beams)kv.push(['beams','0']);
   if(state.cut!==!!here().cut)kv.push(['cut',state.cut?'1':'0']);
   if(iso.part&&!iso.context)kv.push(['ghost','0']);
-  if(iso.apart&&iso.apartSpread!==1)kv.push(['gap',iso.apartSpread.toFixed(1)]);
-  if (state.explode) kv.push(['explode', state.spread.toFixed(1)]);
+  if(iso.apart&&iso.apartSpread!==1)kv.push(['gap',+iso.apartSpread.toFixed(2)]);
+  if (state.explode) kv.push(['explode', +state.spread.toFixed(2)]);
   if (homed) kv.push(['view', [((goal.az % 360) + 540) % 360 - 180, goal.el, goal.zoom, goal.target.x, goal.target.y, goal.target.z].map((v, i) => (i < 2 ? +v.toFixed(2) : Math.abs(v) < 1e-6 ? 0 : +v.toPrecision(5))).join(',')]);
   kv.push(['theme', themeName()]);
   return `#${kv.map(([k, v]) => `${k}=${v}`).join('&')}`;
@@ -1947,14 +1953,15 @@ function writeLink() { // a new part or piece adds a history entry; anything els
   if (linkKey !== null && key !== linkKey) history.pushState(null, '', h); else history.replaceState(null, '', h);
   linkKey = key;
 }
-function applyLink(hash) {
+function applyLink(hash, back = false) {
   const q = new URLSearchParams(hash.replace(/^#/,''));
   hiddenParts.clear();for(const id of (q.get('hide')||'').split(','))if(partById.has(id))hiddenParts.add(id);
-  if (q.has('theme')) setTheme(q.get('theme'));
+  if (!back && q.has('theme')) setTheme(q.get('theme')); // Back steps through views, not colours
   // A part names its stage; without a part the link says which, and a bare link opens the chamber.
-  const named = [q.get('part'), q.get('select')].find((id) => partById.has(id)), stageId = named ? stageOf(named) : STAGE[q.get('stage')] ? q.get('stage') : HOME_STAGE;
+  const named = [q.get('part'), q.get('select')].find((id) => partById.has(id)), stageId = named ? stageOf(named) : Object.hasOwn(STAGE, q.get('stage')) ? q.get('stage') : HOME_STAGE;
   if (stageId !== state.stage || pending) { if (iso.part) endInspect(); commitStage(stageId, true); }
-  setBeams(q.get('beams')!=='0');state.cut=here().canCut&&(q.has('cut')?q.get('cut')!=='0':!!here().cut); setExplode(q.has('explode')&&here().canExplode);setGhost(q.get('ghost')!=='0');
+  const cut=here().canCut&&(q.has('cut')?q.get('cut')!=='0':!!here().cut),explode=q.has('explode')&&here().canExplode;
+  setBeams(q.get('beams')!=='0');state.cut=cut; setExplode(explode);setGhost(q.get('ghost')!=='0');
   if (state.explode) {state.spread=clamp(+q.get('explode')||1,.4,2.5);$('sSpread').value=state.spread;$('oSpread').textContent=state.spread.toFixed(1)+'×';if(!q.has('part'))frameParts(homePieces(),1.08)}
   const part = q.get('part');
   if (part && partById.has(part)) {
@@ -1971,16 +1978,20 @@ function applyLink(hash) {
     if (iso.part) endInspect();
     const selected=q.get('select')||null;
     select(selected,piecesOf.get(selected)?.find(p=>slug(p.userData.label)===q.get('piece'))||null);
+    if(state.cut!==cut||state.explode!==explode){state.cut=cut;setExplode(explode)} // selecting may have opened the front
+    if(q.get('beams')==='0')setBeams(false);
   }
   const v = (q.get('view') || '').split(',').map(Number);
-  if (v.length === 6 && v.every(Number.isFinite)) { Object.assign(goal, { az: v[0], el: clamp(v[1], -89.99, 89.99), zoom: clamp(v[2], ZMIN, zoomMax()) }); goal.target.set(v[3], v[4], v[5]); setTo(view, goal); glide = null; touched = true; }
+  const known = named || Object.hasOwn(STAGE, q.get('stage')), far = 4 * fit.half;
+  if (known && v.length === 6 && v.every(Number.isFinite) && Math.hypot(v[3], v[4], v[5]) < far) { Object.assign(goal, { az: v[0], el: clamp(v[1], -89.99, 89.99), zoom: clamp(v[2], ZMIN, zoomMax()) }); goal.target.set(v[3], v[4], v[5]); setTo(view, goal); glide = null; touched = true; }
   else if (!iso.part && homed) homeView(true);
   linkKey = [state.stage, iso.part, iso.focus?.userData.label, state.select].join('|');
   dirty = true;
 }
-addEventListener('popstate', () => applyLink(location.hash));
+addEventListener('popstate', () => applyLink(location.hash, true));
+$('skip').onclick = (e) => { e.preventDefault(); $('bFind').click(); };
 function toast(msg){announce(msg);$('notice').hidden=false;$('notice').textContent=msg;setTimeout(()=>$('notice').hidden=true,2200)}
-$('bLinkHere').onclick = async () => { writeLink(); try { await navigator.clipboard.writeText(location.href); toast('Link copied'); } catch { toast('Copy the link in the address bar'); } };
+$('bLinkHere').onclick = async () => { if (pending) commitStage(pending); writeLink(); try { await navigator.clipboard.writeText(location.href); toast('Link copied'); } catch { toast('Copy the link in the address bar'); } };
 
 // ---------- Pointer, wheel and keys ----------
 const pointers = new Map();
@@ -2013,8 +2024,14 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerup', (e) => {
   pointers.delete(e.pointerId);
   if (drag && !drag.moved && pointers.size === 0) clickAt(local(e));
-  if (pointers.size === 0) drag = null;
+  liftFinger();
 });
+// One finger left after a pinch: go on turning from where that finger is.
+function liftFinger() {
+  if (!pointers.size) { drag = null; return; }
+  const [q] = pointers.values(); if (drag) Object.assign(drag, { x: q.x, y: q.y, pinch: null, moved: true });
+}
+for (const lost of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(lost, (e) => { if (pointers.delete(e.pointerId)) liftFinger(); });
 canvas.addEventListener('pointerleave', () => { hoverAt = null; setHover(null); });
 canvas.addEventListener('dblclick', (e) => { const h = pickAt(...Object.values(local(e))); if (h && !iso.part) inspect(h.mesh.userData.part, null);else if(!h)$('bHome').click(); });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
@@ -2044,7 +2061,7 @@ const typing = () => /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.ta
 addEventListener('keydown', (e) => {
   if($('dialog').open)return;
   if(e.key==='Escape'&&(!$('looks').hidden||!$('viewMenu').hidden)){
-   if(!$('looks').hidden){$('bLook').click();$('bLook').focus()}else $('bViews').click();return;
+   if(!$('looks').hidden){$('bLook').click();$('bLook').focus()}else{$('bViews').click();$('bViews').focus()}return;
   }
   if (e.key === 'Escape') { e.preventDefault(); if(document.activeElement===$('search')){$('search').value='';renderList();canvas.focus()}else back(); return; }
   if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2061,9 +2078,9 @@ addEventListener('keydown', (e) => {
   else if(k.toLowerCase()==='x')$('bHand').click();
   else if(k.toLowerCase()==='r')$('bAxis').click();
   else if('bp'.includes(k.toLowerCase())&&!iso.part&&!$('beamSwitch').hidden)$('beamSwitch').click();
-  else if (k === 'e' || k === 'E') setExplode(!state.explode);
-  else if (k === '[' || k === ']') setSpread((iso.apart ? iso.apartSpread : state.spread) + (k === ']' ? 0.2 : -0.2));
-  else if ((k === 'i' || k === 'I') && state.select && !iso.part) inspect(state.select, null);
+  else if ((k === 'e' || k === 'E') && !iso.part) setExplode(!state.explode);
+  else if ((k === '[' || k === ']') && (iso.apart || (state.explode && !iso.part))) setSpread((iso.apart ? iso.apartSpread : state.spread) + (k === ']' ? 0.2 : -0.2));
+  else if ((k === 'i' || k === 'I') && state.select && !iso.part) inspect(state.select, state.selPiece);
   else if ((k === 't' || k === 'T') && iso.part) setApart(!iso.apart);
   else if (k === ',' || k === '.') stepPiece(k === '.' ? 1 : -1);
   else if ((k === 'g' || k === 'G') && iso.part) setGhost(!iso.context);
@@ -2071,7 +2088,7 @@ addEventListener('keydown', (e) => {
   else if (k === '0') $('bHome').click();
   else if (k === '+' || k === '=') zoomAt(1.25);
   else if (k === '-') zoomAt(0.8);
-  else if (k.startsWith('Arrow') && (document.activeElement === canvas || document.activeElement === document.body)) {
+  else if (k.startsWith('Arrow') && (document.activeElement === document.body || document.activeElement.matches('#canvas,#stage,#record h2'))) {
     done(); const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
     e.shiftKey ? panBy(d[0] * 30, d[1] * 30) : orbitBy(d[0] * 25, -d[1] * 25);
   }
@@ -2106,7 +2123,7 @@ function resize() {
     post.uniforms.uTexel.value.set(1 / pw, 1 / ph);
   }
   // The first view waits for room: a hidden or tiny view would frame home far off to one side.
-  if(W>50&&H>50){if(iso.part)frameIsolated();else if(!touched)homeView(true);homed=true}
+  if(W>50&&H>50){if(iso.part){iso.saved=null;frameIsolated()}else if(!touched)homeView(true);homed=true}
   dirty = true; ov.dirty = true;
 }
 function draw() {
@@ -2142,7 +2159,7 @@ function frame() {
   lastT = t;
   if(holo&&!reduce.matches){U.uTime.value=t;dirty=true}
   if(rotating && !drag && !glide) turn(dt*14,0);
-  if (t - linkAt > 0.3) { linkAt = t; writeLink(); }
+  if (t - linkAt > 0.3 && !pending) { linkAt = t; writeLink(); }
   if (!renderer || W < 2) return;
   let active = false, moving = false;
   const k = reduce.matches ? 1 : 1 - Math.exp(-dt * 14);
