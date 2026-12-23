@@ -35,7 +35,7 @@
     { id: 'facility', name: 'Facility', size: '122 m laser bays', perUnit: 1, note: 'Sizes of the bays and the chamber are published. The layout is schematic.' },
     { id: 'path', name: 'Beam path', size: 'Not to scale', perUnit: null, note: 'One of 192 beams, in the order the light meets each component. Not to scale.' },
     { id: 'chamber', name: 'Chamber', size: '10 m across', perUnit: 1, note: 'Directions of all 192 beams and 182 ports are published. Hardware shapes are schematic.' },
-    { id: 'target', name: 'Target', size: '11 mm tall', perUnit: 0.001, note: 'Drawn 1000 times larger than the chamber view.' }
+    { id: 'target', name: 'Target', size: '11 mm tall', perUnit: 0.001, note: 'Hohlraum and capsule sizes are published. Shapes of the supports are schematic.' }
   ];
   const GROUPS = [
     { id: 'wall', name: 'Target chamber', stage: 'chamber' },
@@ -300,7 +300,7 @@
       { subs: ['4 module housings'], say: 'Lift the four housings away to uncover the optics' },
       { subs: ['4 vacuum windows', '2 polarisation rotators'], say: 'Separate the vacuum windows and the two rotators' },
       { subs: ['4 doubler crystals', '4 phase plates', '4 tripler crystals'], say: 'Separate the crystals and the phase plates between them' },
-      { subs: ['4 main debris shields', '4 disposable shields'], say: 'Separate the two layers of debris shields from the lenses' }
+      { subs: ['4 focus lenses', '4 main debris shields', '4 disposable shields'], say: 'Separate the lenses and the two layers of debris shields' }
     ] },
     leh: { tag: a, steps: [
       { subs: ['Storm window'], say: 'Lift off the storm window' },

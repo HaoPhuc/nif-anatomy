@@ -372,7 +372,7 @@
       for (let j = 0; j < n; j += 3) {
         const t = [0, 1, 2].map((k) => (ix ? ix[j + k] : j + k));
         p0.fromBufferAttribute(p, t[0]); p1.fromBufferAttribute(p, t[1]).sub(p0); p2.fromBufferAttribute(p, t[2]).sub(p0);
-        const l = p1.lengthSq() * p2.lengthSq(); if (l - p1.dot(p2) ** 2 > l * 1e-10) out.push(...t);
+        const l = p1.lengthSq() * p2.lengthSq(); if (l - p1.dot(p2) ** 2 > l * 1e-8) out.push(...t);
       }
       if (out.length !== n) g.setIndex(out);
       g.computeBoundingBox(); g.computeBoundingSphere();
