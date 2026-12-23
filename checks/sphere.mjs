@@ -34,4 +34,7 @@ ok(Math.abs(vf + vb - whole) < 1e-6, 'front and rest add up to the whole');
 // Clean cut: every vertex of the front sector lies in the sector or on its meridians.
 let worst = 0; for (let i = 0; i < f.position.length; i += 3) { const [x, y] = f.position.slice(i, i + 2), r = Math.hypot(x, y); if (r < 0.05) continue; const a = (Math.atan2(y, x) * 180 / Math.PI + 130 + 360) % 360; const off = a <= 90 ? 0 : Math.min(a - 90, 360 - a); worst = Math.max(worst, off * Math.PI / 180 * r); }
 ok(worst < 0.36, `cut edge strays at most ${worst.toFixed(3)} m from its meridians (only at ports the cut passes through)`);
+// Without holes the cut lines all share one great circle: this once made the hull run for ever.
+const ball = SphereShell.mesh([], { spacing: 3.2, meridians: [-130, -16] });
+ok(ball.tris.length === 2 * ball.pts.length - 4, `a ball without holes closes (${ball.pts.length} points, ${ball.tris.length} faces)`);
 process.exit(fail ? 1 : 0);

@@ -1,7 +1,9 @@
 # Status
 
-- [x] Workbench copied, baseline checks green (169 PASS, WEST example).
-- [x] `sphere.js`: spherical shell with round port holes and clean cuts, tested by `checks/sphere.mjs`.
-- [ ] Research: `research/chamber.md`, `research/beamline.md`, `research/target.md` (three passes running).
-- [ ] `data.js` from the research, then `machine.js`, then the viewer (stages, see PLAN-1.md).
-- [ ] Checks adapted, independent review, hub renders, README and AGENTS.
+- [x] Research, checked against the sources: `research/`
+- [x] Evidence data: `data.js` (release check passes)
+- [x] Geometry: `ports.js`, `sphere.js`, `machine.js` (`checks/sphere.mjs`, `checks/geometry.mjs` pass)
+- [ ] Viewer with four stages: `index.html`, `nif.css`, `checks/` (in progress)
+- [ ] Screenshots looked at, 4 themes, 1440 and 390 px
+- [ ] Independent review and fixes
+- [ ] `hub/`, `README.md`, `AGENTS.md`

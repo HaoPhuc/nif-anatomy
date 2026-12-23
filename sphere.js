@@ -18,13 +18,15 @@
     const n = points.length;
     const p = points.map((q, i) => { const k = 1 + 1e-7 * Math.sin(i * 12.9898 + 78.233); return [q[0] * k, q[1] * k, q[2] * k]; });
     const make = (a, b, c) => { const nn = cross(sub(p[b], p[a]), sub(p[c], p[a])); return { v: [a, b, c], n: nn, d: dot(nn, p[a]), dead: false }; };
-    // A starting tetrahedron that contains the centre is not needed; one of real volume is.
-    const i0 = 0; let i1 = 1, i2 = 2, i3 = 3, best = -1;
-    for (let i = 1; i < n; i++) { const d = Math.hypot(...sub(p[i], p[i0])); if (d > best) { best = d; i1 = i; } }
-    best = -1; for (let i = 1; i < n; i++) { const d = Math.hypot(...cross(sub(p[i1], p[i0]), sub(p[i], p[i0]))); if (d > best) { best = d; i2 = i; } }
-    const n0 = cross(sub(p[i1], p[i0]), sub(p[i2], p[i0]));
-    best = -1; for (let i = 1; i < n; i++) { const d = Math.abs(dot(n0, sub(p[i], p[i0]))); if (d > best) { best = d; i3 = i; } }
-    if (dot(n0, sub(p[i3], p[i0])) > 0) [i1, i2] = [i2, i1];
+    // Start from four points round the centre. Every later face then stays clear of the centre, so points on one great
+    // circle (a cut line through both poles) can never lie in the plane of a face.
+    const start = [[0.31, 0.47, 0.83], [0.86, -0.39, -0.34], [-0.78, -0.61, 0.17], [-0.39, 0.53, -0.66]].map((c) => {
+      let at = 0, best = -Infinity; const q = unit(c);
+      for (let i = 0; i < n; i++) { const d = dot(q, points[i]); if (d > best) { best = d; at = i; } }
+      return at;
+    });
+    let [i0, i1, i2, i3] = start;
+    if (dot(cross(sub(p[i1], p[i0]), sub(p[i2], p[i0])), sub(p[i3], p[i0])) > 0) [i1, i2] = [i2, i1];
     let faces = [make(i0, i1, i2), make(i0, i3, i1), make(i1, i3, i2), make(i2, i3, i0)];
     const used = new Set([i0, i1, i2, i3]);
     for (let i = 0; i < n; i++) {
@@ -41,12 +43,13 @@
       if (keep.length === faces.length) continue;
       for (const [a, b] of edges.values()) keep.push(make(a, b, i));
       faces = keep;
+      if (faces.length > 2 * n) throw new Error('SphereShell: the hull did not close');
     }
     return faces.map((f) => f.v);
   }
 
   // holes: [{ dir: [x,y,z], half: angular radius in degrees }]; meridians: azimuths in degrees that must be edges.
-  function mesh(holes, { spacing = 5, ringPoints = 28, meridians = [] } = {}) {
+  function mesh(holes, { spacing = 5, ringPoints = 28, meridians = [], equator = false } = {}) {
     const pts = [], tag = [];
     const cosIn = holes.map((h) => Math.cos(h.half * DEG));
     const inside = (q, margin = 0) => holes.some((h, i) => dot(h.dir, q) > (margin ? Math.cos((h.half + margin) * DEG) : cosIn[i] + 1e-12));
@@ -66,6 +69,10 @@
     for (const phi of meridians) for (let t = lineStep; t < 180 - lineStep / 2; t += lineStep) {
       const q = dir(t, phi);
       if (!inside(q, 0.6)) push(q, -1);
+    }
+    if (equator) for (let a = 0; a < 360 - lineStep / 2; a += 360 / Math.round(360 / lineStep)) {
+      const q = dir(90, a);
+      if (!inside(q, 0.6) && nearest(q) > lineStep * 0.4) push(q, -1);
     }
     const n = Math.round(41253 / (spacing * spacing * 0.866)), golden = Math.PI * (3 - Math.sqrt(5));
     const fixed = pts.length;
