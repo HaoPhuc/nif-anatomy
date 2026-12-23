@@ -116,7 +116,14 @@ node checks/check.mjs . out/gate.json out/gate
 
 `--numbered-ok` is right here: the port numbers are NIF's own.
 
-Counts on 23 December 2026: data 9 sections, main suite 226, gate matrix 845, one-file copy 82, all without failures.
+Counts on 23 December 2026: data 9 sections, main suite 226, gate matrix 845, one-file copy 82, real input 34, all without failures.
+
+Bugs found in review, replayed with real clicks, keys and links. The touch cases use synthetic pointer events. Also from Git Bash:
+
+```bash
+node checks/input.mjs > out/input.json
+node checks/check.mjs . out/input.json out/input
+```
 
 The hub pictures:
 
