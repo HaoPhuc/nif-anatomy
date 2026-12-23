@@ -1,70 +1,103 @@
-# Workbench example in the fusion-machine-anatomy skill
+# National Ignition Facility
 
-Open **index.html** directly. To create **WEST.html** run `node checks/pack.mjs` before the offline test. This is the WEST example. See [the adaptation guide](../../references/spm1-workspace.md) before using it for another device.
+An interactive 3D anatomy of the National Ignition Facility (NIF) at Lawrence Livermore National Laboratory, United States. NIF fires 192 laser beams at a target 11 mm tall to make its fuel fuse. It has no magnetic field.
 
-# WEST Tokamak · Phase 2
+Open **index.html** in a browser with WebGL and keep the other files beside it. No install, account or server is needed.
 
-An offline study model of WEST at CEA Cadarache, France. Open **index.html** in a WebGL-enabled browser, keeping the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **WEST.html** contains the same viewer in one portable file. No package install, account, network or server is needed to explore. Published source links need internet access. Optional hand input loads MediaPipe on demand and uses your camera locally. Voice uses the browser speech service, which may send audio off-device. Both require explicit activation. Typed commands work offline.
+**Reference only.** This study model cannot establish dimensions, limits or procedures. It is not made or approved by LLNL.
 
-The workspace follows MinimaK SPM1 with Colour, Greyscale, Blueprint and Hologram. Use the cube menu to change the appearance. Start with the assembled machine. **Cutaway** opens the front. **Run guide** follows the heat path. **Divertor example** jumps directly to a plasma-facing unit. **Install** contains only illustrative reference views of the lower target and ports. **Documentation** downloads the tagged study reference as HTML.
+## Four views, four scales
 
-Reference only. This schematic identifies subsystems. It cannot establish as-built dimensions, tolerances, operating limits, assembly steps or maintenance procedures.
+| View | What it shows | Scale |
+| --- | --- | --- |
+| Facility | Laser bays, switchyards, target bay and chamber | Metres. Bay length, target bay and chamber sizes are published. The layout is schematic |
+| Beam path | One of 192 beams, from the oscillator to the target | Not to scale |
+| Chamber | The 10 m target chamber with its beams, ports, final optics and instruments | Metres. Directions are published. Most hardware shapes are schematic |
+| Target | The hohlraum (a small metal can) and the fuel capsule inside it | Millimetres, drawn 1000 times larger than the chamber |
 
-## Explore the lower target
-
-1. Choose **Cutaway** and switch off **Plasma**. Select **Lower divertor** in the list or pick a visible sector. Choose **Inspect component**.
-2. Select a sector or use the arrows. **Take apart** separates the cooled target, attachments and support plate. The small arrows beside All show the illustrative sequence.
-3. Choose **Inside a PFU** or click a row in the focused sector. Pick any of the 38 plasma-facing units from the selector. The section opens successive layers along the tube. The tungsten, soft copper and CuCrZr tube stay bonded. Select the twisted insert to read its sheet.
-4. Esc returns one level at a time. Done leaves inspection. Choose **All components** to return to the search list. A retained sheet stays with its component until closed with ×.
+The target also sits at its true size at the centre of the chamber. Zoom in to find it.
 
 ## Controls
 
 | Action | Mouse, touch or keyboard |
 | --- | --- |
-| Orbit | Drag, or focus the canvas and press the arrow keys |
-| Pan | Right-drag, Shift-drag or Shift with arrows |
-| Zoom | Wheel, pinch or + and − |
-| Frame | Home icon or 0 |
-| Find and inspect | / to search, select then I, double-click, or the arrow in the list |
-| Vacuum vessel | H or the eye beside Cutaway hides or restores the wall without moving the camera. Shared links remember this setting. |
-| Plasma | P in Cutaway |
-| Explode and spread | E and [ or ] |
-| Cycle pieces | Comma and period |
-| Ghost other parts | G |
-| Take apart | T for the lower target or illustrative ports |
-| Follow a connection | Use the link in the record. Backspace returns to the previous inspection |
-| Share | Copy link. Local file links work on machines with the same path. For web links serve the static files together |
-| Phone | Scroll down for the record. Diagram returns to the same view |
+| Change the view | Scale buttons, or S |
+| Turn, pan, zoom | Drag, right-drag, wheel or pinch. Arrow keys, + and − also work |
+| Home | Home button or 0 |
+| Open the front | Cutaway or C |
+| Move parts apart | Explode or E, then [ and ] |
+| Laser beams | Beams or B |
+| Chamber wall | H |
+| Find a part | / to search all four views |
+| Inspect a part | Select it, then I or double-click. Esc goes back one step |
+| Take a part apart | T while inspecting |
+| Step through the pieces | Comma and period |
+| Share a view | Copy link |
 
-## What the sources establish
+Good places to start: **Final optics assemblies** and T for the optics in the order the light meets them, and **Fuel capsule** and T for the layers of the capsule.
 
-The model represents the 2021 full tungsten lower target. [CEA’s installation report](https://irfm.cea.fr/2021/09/west-s-habille-en-monobloc/) gives 456 units with 35 monoblocks each. The 12 sectors and 38 units per sector follow [the WEST research plan](https://irfm.cea.fr/wp-content/uploads/2024/12/WEST_research_plan_v1_2015_02-1.pdf#page=107). Earlier test articles have a different projected total. The sheet distinguishes the qualification dimensions from the tapered drawing.
+## What is true and what is a drawing
 
-Open Sources for the complete ledger and omissions. Select a published tag to open the corresponding document. Derived values include their arithmetic. Assumed values describe this drawing. Awaiting owner data denotes a gap. The plasma is a representative boundary, not a discharge simulation. Azimuths increase counterclockwise from the drawing’s +X axis viewed from above. They do not identify survey datums or official sector numbers.
+Every value on the page has a tag. A source tag opens the publication. *Derived* shows its arithmetic, *Assumed* marks a drawing choice, and *Not published* marks a gap.
 
-The exterior is opened for study. The central stack, four external copper bands, six port assemblies, interfaces and mounting details are illustrative. Shields, iron return limbs, diagnostics and most plant services are omitted. The sector view uses simple outer surfaces. The single-unit view replaces these with bored solids and a longitudinal cutaway. Colours identify parts.
+**From publications**
 
-## Maintain the model
+- Directions of all 192 beams, 72 beam ports and 110 diagnostic ports, and the diameters of the diagnostic ports
+- Chamber: 5 m inner radius, 10 cm aluminium, 40 cm of borated concrete
+- Order of the final optics, most of their thicknesses, the 7.7 m focal length and the spacing between beams
+- Hohlraum: 11.24 × 6.4 mm with 3.1 mm holes
+- Capsule layers and ice thickness for shot N221204 on 5 December 2022, the first with more fusion energy out than laser energy in
 
-- `data.js` holds the evidence, sources, part records, glossary, connections and sheets.
-- `MACHINE_DOCS.VESSEL_VIEW` in `data.js` names the enclosure parts. Use `{ label: 'Outer vessel', parts: ['outerVessel'] }` for a drawn cryostat with that ID. Use `null` if no enclosure is drawn. This example labels the vacuum vessel because the cryostat is omitted.
-- `machine.js` builds the geometry in centimetres, with Z up. Angle and dimensional approximations are identified in the code and records.
-- `index.html` owns the camera, ink and lighting passes, interactions, links and window.__app.
-- For a new device, replace the header SVG (`.coil-mark`), embedded tab icon and overview (`magnetDrawing` and its SVG viewBox). Adapt the artwork checks in `checks/west.js` and `checks/workspace.js` to the new geometry.
-- The WEST example draws an illustrative pink edge with extra light near the lower divertor. For a different machine, follow the [plasma appearance guide](../../references/rendering.md#plasma-appearance). Adapt `plasmaMaterial()` and the WEST-specific pixel checks in `checks/plasma.js` together.
-- `workspace.css` supplies the MinimaK layout. `west.css` adapts its inspector and technical sheets. `fonts.css` embeds Archivo and Red Hat Mono with their OFL licences.
-- `vendor/` contains Three.js r160 and the MIT licence.
-- `node checks/pack.mjs` regenerates the portable copy from the source files.
+**Schematic**
 
-### Check locally
+- Shapes of the optics housings, positioners, instruments, pedestal, first wall panels, thermal package and cooling arms
+- Layout of the buildings, and the whole beam path view
+- Exact aim of the beams inside the hohlraum
+- Films, fill tube and windows of the target are drawn thicker than they are. Their sheets give both values
 
-Use Node 18 or newer and Chrome, Chromium or Edge. Run one suite at a time without editing the files during a run. In PowerShell 7 or a POSIX shell, run the following from the project folder. Use UTF-8 output for the gate JSON.
+**Where sources disagree**
 
-```sh
-node checks/check-data.mjs data.js --cite-file index.html --release
-node checks/check.mjs . checks/smoke.json out/smoke
-node checks/gate/matrix.mjs --themes lab,greyscale,blueprint,dark --states "home;cut:A.setMode('cut');plasma:A.inspect('plasma');inspect:A.inspect('lower');apart:A.setApart(true);unit:A.setUnit(19)" --links "#part=lower&piece=sector-at-300&unit=19&sheets=cooling-tube;#part=ports&apart=1&step=2;#hide=vessel&cut=0&theme=dark" > out/gate.json
-node checks/check.mjs . out/gate.json out/gate
-node checks/pack.mjs
-node checks/check.mjs . checks/offline.json out/offline
+- Concrete shield: 40 cm in the engineering paper, 0.3 m on an LLNL web page. The paper is drawn
+- Direct-drive ports: 77.5° in the port table and the 1999 paper, 72.5° in the text of the user guide. The table is drawn
+- Tent film: 45 nm for shot N221204, 30 nm in a 2017 paper. The shot value is used
+- Laser energy: 1.8 MJ design, 2.2 MJ highest stated, 1.9 MJ temporary cap during refurbishment in 2025
+
+**Open gaps**
+
+No public source was found for these: diameter of the beam ports, height of the chamber above the floors, pedestal size, number of first wall panels, overall size and fastening of the final optics assemblies, thickness of the rotators and phase plates, size of the cooling arms, vapour density, and the exact wall layers of the hohlraum for this shot.
+
+The full reading notes, with page references, are in `research/`.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html`, `workspace.css`, `nif.css`, `fonts.css` | The page, viewer and styles |
+| `data.js` | Sources, parts, values, joins and sheets |
+| `ports.js` | Published angles and sizes of the ports and beams |
+| `sphere.js` | Spherical shells with round holes and clean cuts |
+| `machine.js` | The geometry of all four views |
+| `vendor/` | Three.js r160 with its MIT licence |
+| `checks/` | Automatic checks and `pack.mjs`, which makes the one-file copy `NIF.html` |
+| `hub/` | Entry and pictures for the fusion anatomy hub, and the script that renders them |
+| `research/` | Notes on each source, conflicts and gaps |
+
+No LLNL photo, drawing or CAD file is included. `fonts.css` embeds Archivo and Red Hat Mono with their OFL licences.
+
+## Check it
+
+Node 22 or newer, with Chrome or Edge. The render script also needs Python with Pillow. Run one browser suite at a time.
+
+```powershell
+node checks/check-data.mjs ports.js data.js --cite-file index.html --release
 ```
+```powershell
+node checks/sphere.mjs
+```
+```powershell
+node checks/geometry.mjs
+```
+```powershell
+node checks/check.mjs . checks/smoke.json out/smoke
+```
+@@MORE@@

@@ -1,0 +1,66 @@
+{
+  "accent": "#5cc4e6",
+  "keyFigure": ["192 beams", "on an 11 mm target"],
+  "lawson": {
+    "label": "NIF N210808",
+    "date": "2021-08-08",
+    "ionTemperature_keV": 10.9,
+    "nTau_m3s": 1.4e21,
+    "tripleProduct_keVm3s": 1.6e22,
+    "confinementTime_s": 8.9e-11,
+    "stagnationPressure_Gbar": 561,
+    "source": "S. E. Wurzel and S. C. Hsu, Continuing progress toward fusion energy breakeven and gain as measured against the Lawson criteria, arXiv:2505.03834, Table III",
+    "url": "https://arxiv.org/pdf/2505.03834",
+    "note": "The last NIF point in the paper. It gives no Lawson parameters for later shots, including the 2022 ignition shot N221204. Inertial fusion uses the stagnation time, so mark it as inertial on a chart shared with magnetic machines."
+  },
+  "families": [
+    {
+      "code": "Study 05",
+      "name": "Laser inertial confinement",
+      "deviceName": "NIF",
+      "topology": "icf",
+      "fieldTag": "No magnetic field · Indirect drive",
+      "accent": "#5cc4e6",
+      "keyFigure": ["192 beams", "on an 11 mm target"],
+      "hero": "/heroes/hero-nif-cutaway.webp",
+      "heroSmall": "/heroes/hero-nif-cutaway-900.webp",
+      "heroThumb": "/heroes/hero-nif-cutaway-240.webp",
+      "heroAlt": "National Ignition Facility target chamber with its front opened to show violet laser beams meeting at the centre",
+      "heroCaption": "NIF · Laser inertial confinement",
+      "status": "Live",
+      "live": true,
+      "external": false,
+      "href": "/devices/nif/index.html",
+      "actionLabel": "Open 3D study",
+      "summary": "192 laser beams at their published angles in a 10 m chamber, one beam followed from the first pulse to the final optics, and the target drawn 1000 times larger down to the layers of its fuel capsule."
+    }
+  ],
+  "devices": [
+    {
+      "id": "nif",
+      "name": "National Ignition Facility",
+      "kind": "Laser inertial confinement",
+      "topology": "icf",
+      "status": "available",
+      "description": "Anatomy of the National Ignition Facility in four views at four scales: the buildings, one beam from start to end, the target chamber, and the hohlraum with its fuel capsule. Every published value links to its source. Schematic shapes are labelled.",
+      "repo": null,
+      "ref": "main",
+      "entry": "index.html",
+      "exclude": ["README.md", "AGENTS.md", "CLAUDE.md", "PLAN-1.md", "STATUS.md", "NIF.html", "checks", "hub", "research", "out", "private", ".gitignore"],
+      "thumb": "/heroes/nif-cutaway.webp",
+      "thumbLabel": "NIF target chamber opened to show the beams meeting at the target",
+      "views": {
+        "cutaway": { "src": "/heroes/nif-cutaway.webp", "fit": "whole", "label": "Cutaway", "caption": "The 10 m chamber with its front opened. The violet beams are a false colour." },
+        "exploded": { "src": "/heroes/nif-exploded.webp", "fit": "whole", "label": "Exploded", "caption": "Chamber halves, port tubes and 48 final optics assemblies moved apart." },
+        "detail": { "src": "/heroes/nif-target.webp", "fit": "whole", "label": "Target", "caption": "The 11 mm hohlraum, drawn 1000 times larger, with the fuel capsule inside." }
+      },
+      "specs": [
+        ["Laser", "192 beams · 1.8 MJ design"],
+        ["Chamber", "10 m inside diameter"],
+        ["Target", "11.24 × 6.4 mm hohlraum"],
+        ["Highest fusion yield", "8.6 MJ (April 2025)"]
+      ],
+      "links": []
+    }
+  ]
+}
