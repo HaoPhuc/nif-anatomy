@@ -57,15 +57,15 @@
   part('shell', 'Chamber wall', 'wall', 1, 'An aluminium sphere that holds the vacuum. Every laser beam and every instrument points at its centre.', [
     ['Inside diameter', '10 m', ['S1', 'S6']], ['Wall', '10 cm', 'S6'], ['Alloy', 'Aluminium A5083-0', 'S6'], ['Plates', '18, welded', 'S6'],
     ['Mass before concrete', '≈ 130 tons', 'S6'], ['Shot vacuum required, 1999 paper', '5 × 10⁻⁵ Torr, or 5 × 10⁻⁶ Torr for cryogenic targets', 'S7'], ['Holes', 'Over 200', 'S6'], ['Holes drawn', '72 + 110 + 5 = 187. The last five are for positioners and alignment', d]
-  ], 'The plates follow a cube blown up into a sphere, three strips to a side, like a volleyball. The seams are not drawn.', { basis: 'spec' });
+  ], 'The plates follow a cube blown up into a sphere, three strips to a side, like a volleyball. The seams are not drawn.', { basis: 'spec', countNote: 'One wall, drawn as an upper and a lower half so that it can open.' });
   sheet('shell', 'Aluminium shell', [['Inner radius', '5 m', 'S1'], ['Outer radius', '5 + 0.10 = 5.10 m', d], ['Plate size', '2.4 × 6.9 m, about 7.5 tons each', 'S6']], 'The wall was welded from thick formed plates.');
   part('shield', 'Concrete shield', 'wall', 1, 'Concrete sprayed on the outside of the chamber. Boron in it absorbs neutrons from fusion reactions.', [
     ['Thickness, engineering paper', '40 cm (16 in)', 'S6'], ['Thickness, LLNL web page', '0.3 m', 'S8'], ['Thickness drawn', '0.40 m', 'S6'], ['Mass', 'Over 200 tons', 'S6'], ['Reinforcement', 'Two layers of steel bars', 'S6']
-  ], 'The two public thicknesses differ. The drawing follows the engineering paper written after construction.', { basis: 'spec' });
+  ], 'The two public thicknesses differ. The drawing follows the engineering paper written after construction.', { basis: 'spec', countNote: 'One wall, drawn as an upper and a lower half so that it can open.' });
   sheet('shield', 'Borated concrete', [['Outer radius drawn', '5.10 + 0.40 = 5.50 m', d], ['Method', 'Sprayed in layers', 'S6']], 'Port tubes pass through the concrete to flanges on the outside.');
   part('firstWall', 'First wall panels', 'wall', 1, 'Steel panels with slats, like window blinds, line the inside. They protect the aluminium and stop laser light that was not converted to ultraviolet.', [
     ['Construction', 'Louvred steel', 'S7'], ['Panel layout', null, u], ['Panels drawn', 'Regular tiles that leave the ports clear', a]
-  ], 'Panel count, size and steel grade are not in the sources used here.');
+  ], 'Panel count, size and steel grade are not in the sources used here.', { countNote: 'One wall, drawn as an upper and a lower half so that it can open.' });
   sheet('firstWall', 'Louvred panels', [['Panel size drawn', 'About 0.5 m', a], ['Gap to wall drawn', '6 cm', a]], 'The slats trap debris that would otherwise coat the optics.');
   part('pedestal', 'Pedestal', 'wall', 1, 'A concrete column carries the chamber from below.', [
     ['Material', 'Concrete', 'S6'], ['Side supports', '17 seismic restraints, not drawn', 'S6'], ['Pedestal size', null, u], ['Shape drawn', 'Plain ring', a]

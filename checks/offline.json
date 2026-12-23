@@ -1,10 +1,10 @@
 {
-  "entry": "WEST.html",
+  "entry": "NIF.html",
   "localFile": true,
   "scenarios": [
     {
-      "name": "plasma", "w": 1366, "h": 820, "reduced": true, "hash": "#theme=lab",
-      "steps": [{ "jsFile": ["common.js", "plasma.js"] }, { "shot": "plasma" }]
+      "name": "light", "w": 1366, "h": 820, "reduced": true, "hash": "#theme=lab",
+      "steps": [{ "jsFile": ["common.js", "light.js"] }, { "shot": "light" }]
     },
     {
       "name": "offline",
@@ -18,7 +18,7 @@
         {
           "jsFile": [
             "common.js",
-            "west.js"
+            "nif.js"
           ]
         }
       ]
