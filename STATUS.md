@@ -8,6 +8,6 @@
 - [x] Independent review of numbers and geometry, fixes applied
 - [x] Independent review of the page, 26 bugs fixed, `checks/input.mjs` keeps them fixed
 - [x] `hub/`, `README.md`
-- [ ] `AGENTS.md`: creating it needs the user's approval
+- [x] `AGENTS.md`
 
 Open: the chamber is small on a phone held sideways (844 x 390). Which side of the power amplifier has the two empty slots is not confirmed.
