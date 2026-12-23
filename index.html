@@ -319,7 +319,7 @@ const U = {
   uInk: { value: new THREE.Color() }, uLitC: { value: new THREE.Color() },
   uFlat: { value: 0 }, uFocus: { value: 0 }, uGhost: { value: 0.11 }, uDpr: { value: 1 },
   uTime: { value: 0 }, uBlue: { value: 0 }, uGrey: { value: 0 }, uHolo: { value: 0 },
-  uScale: { value: 1 }, uCore: { value: 0 },
+  uScale: { value: 1 }, uCore: { value: 0 }, uLight1: { value: 1 },
 };
 const THEMES = {
   lab:       { name: 'Colour',    paper: '#12161d', cut: '#1d2430', ink: '#10131b', lit: '#ff9b46', flat: 0, ghost: 0.11, inkAlpha: 0.47, lineFar: 0.45, light: [-0.42, 0.58, 0.7] },
@@ -343,7 +343,8 @@ const TONE_NAMES = {
   uv: 'Ultraviolet laser light (false colour)', ir: 'Infrared laser light (false colour)',
 };
 const LIGHT = new Set(['uv', 'ir']), CLEAR = new Set(['glass', 'lens', 'film', 'vapour']);
-const MATTE = new Set(['concrete', 'ice', 'crystal', 'crystal2', 'slab', 'lamp', 'silicon', 'diamond', 'dopedDiamond']);
+const SATIN = new Set(['alu', 'gold', 'dark']);
+const MATTE = new Set(['accent', 'concrete', 'ice', 'crystal', 'crystal2', 'slab', 'lamp', 'silicon', 'diamond', 'dopedDiamond']);
 const LIGHT_BLUEPRINT = { uv: '#d9ccff', ir: '#ffd79a' };
 const GREYS = { dark: 0.55, uranium: 0.6, dopedDiamond: 0.66, accent: 0.72, silicon: 0.76, copper: 0.8, steel2: 0.86, concrete: 0.86, slab: 0.88, gold: 0.9, crystal2: 0.9 };
 const HOLO_COLOR = new THREE.Color('#3880d2'), HOLO_SILVER = new THREE.Color('#b0bde2'), SILVER_TONES = new Set(['steel', 'steel2', 'alu', 'mirror']);
@@ -446,7 +447,7 @@ void main() {
     #ifdef MATTE
       c=uColor*(.40+.26*sky+.52*w)+.06*spec;
     #else
-      c=mix(c,metal(uColor,n,uLight,.24,1.15,1.,1.),.76);
+      c=mix(c,metal(uColor,n,uLight,.24,1.15,1.,1.),SHINE);
     #endif
     }
     c = mix(c, uPaper, uFocus * (1.0 - step(0.4, uLit)));      // while something is selected, the rest steps back
@@ -536,12 +537,12 @@ const VERT_LIGHT = /* glsl */`
   }`;
 const FRAG_LIGHT = /* glsl */`
   uniform vec3 uColor, uLitC;
-  uniform float uLit, uFocus, uHolo, uBlue, uGrey, uCore;
+  uniform float uLit, uFocus, uHolo, uBlue, uGrey, uCore, uLight1;
   varying vec3 vN, vW;
   void main() {
     float rim = 1.0 - abs(normalize(vN).z);
     float a = uGrey > 0.5 ? 0.30 : uBlue > 0.5 ? 0.17 : uHolo > 0.5 ? 0.25 : 0.27;
-    a *= 0.62 + 0.75 * rim * rim;
+    a *= uLight1 * (0.62 + 0.75 * rim * rim);
     if (uCore > 0.0) a *= mix(0.35, 1.0, smoothstep(0.0, uCore, length(vW)));
     vec3 c = uColor * (uHolo > 0.5 ? 1.25 : 1.0);
     if (uLit > 0.2) { c = mix(c, uLitC, uLit > 0.4 ? 0.55 : 0.30); a *= 1.25; }
@@ -556,7 +557,7 @@ function colorMat(tone) {
   if (!TONES[tone]) console.error(`Unknown tone "${tone}"`);
   const light = LIGHT.has(tone), clear = light || CLEAR.has(tone);
   const m = new THREE.ShaderMaterial({
-    defines: MATTE.has(tone) ? { MATTE: 1 } : {},
+    defines: MATTE.has(tone) ? { MATTE: 1 } : { SHINE: SATIN.has(tone) ? '.38' : '.70' },
     uniforms: { ...U, uColor: { value: toneColorFor(tone, activeTheme) }, uLit: { value: 0 } },
     vertexShader: light ? VERT_LIGHT : VERT, fragmentShader: fragmentFor(tone),
     side: clear ? THREE.FrontSide : THREE.DoubleSide, transparent: clear || holo, depthWrite: !clear && !holo,
@@ -629,9 +630,9 @@ if (solids.length > 4095) console.error(`${solids.length} meshes: the pick buffe
 // and shadow thresholds look alike at every scale. Only the active stage is ever drawn, picked, framed or exploded.
 const STAGE_VIEW = {
   facility: { az: -58, el: 34, zMax: 200 },
-  path: { az: -90, el: 14, zMax: 120 },
+  path: { az: -90, el: 14, zMax: 120, light: 1.4 },
   chamber: { az: -68, el: 22, zMax: 2500, core: 1.2, floor: true },
-  target: { az: -68, el: 16, zMax: 900, cut: true },
+  target: { az: -68, el: 16, zMax: 900, cut: true, light: 0.55 }, // 96 beams through each end hole
 };
 const STAGE = {};
 for (const doc of DOCS.STAGES) {
@@ -641,7 +642,7 @@ for (const doc of DOCS.STAGES) {
   if (!list.length) { console.error(`Stage ${doc.id} draws nothing`); continue; }
   const half = box.getBoundingSphere(new THREE.Sphere()).radius * 1.1;
   STAGE[doc.id] = {
-    ...doc, ...STAGE_VIEW[doc.id], pieces: list, box, half, S: half / 500, dist: half * 6, floorZ: box.min.z, floorR: half * 0.9,
+    ...doc, ...STAGE_VIEW[doc.id], pieces: list, box, half, S: half / 500, dist: half * 6, floorZ: box.min.z, floorR: half * 0.7,
     canCut: list.some((pc) => pc.userData.front || pc.userData.meshes.some((m) => m.userData.mode === 'front')),
     canExplode: doc.id !== 'path' && list.some((pc) => pc.userData.apart?.lengthSq() > 1e-9),
   };
@@ -849,7 +850,9 @@ const phone = matchMedia('(max-width: 660px)');
 function insets() {
  const bar=$('isobar'), top=bar.hidden?$('rowExplore'):$('toolbar');
  const stageBox=stage.getBoundingClientRect();
- return {l:0,r:0,t:Math.max(0,top.getBoundingClientRect().bottom-stageBox.top)+6,
+ // On a narrow screen the badge sits under the tools and takes room from the drawing too.
+ const badge=$('stageBadge').getBoundingClientRect(),under=badge.height&&badge.top<stageBox.top+stageBox.height/2?badge.bottom:0;
+ return {l:0,r:0,t:Math.max(0,top.getBoundingClientRect().bottom-stageBox.top,under-stageBox.top)+6,
  b:bar.hidden?Math.max(0,stageBox.bottom-$('navCluster').getBoundingClientRect().top)+6:($('statbar').offsetHeight+24)};
 }
 function shownMesh(m){
@@ -901,7 +904,7 @@ function axes(){
  $('triad').innerHTML=[['x',right.x,-up.x,'#ce402e','right','left'],['y',right.y,-up.y,'#20866e','back','front'],['z',right.z,-up.z,'#295fbc','top','bottom']].map(([l,x,y,c,pos,neg])=>
   `<g stroke="${c}"><circle data-view="${neg}" fill="none" cx="${-27*x}" cy="${-27*y}" r="4"/><path d="M0 0L${27*x} ${27*y}" stroke-width="2"/><g data-view="${pos}" transform="translate(${27*x} ${27*y})"><circle r="8" fill="${c}"/><text stroke="none" text-anchor="middle" fill="#fff" y="3">${l}</text></g></g>`).join('');
  const [lbl,width]=scaleBar(65);
- for(const id of ['scale2','badgeScale']){const [bar,text]=$(id).children;bar.style.width=width+'px';bar.hidden=!width;text.textContent=lbl}
+ for(const id of ['scale2','badgeScale']){const [bar,text]=$(id).children;bar.style.width=width+'px';bar.style.display=width?'':'none';text.textContent=lbl}
  if(blueprint)renderDraft(lbl);
 }
 // The longest 1, 2 or 5 step that fits in `room` pixels, in the unit that suits the size on screen.
@@ -1097,7 +1100,7 @@ function commitStage(id, quiet) {
   if (!reduce.matches && !quiet && canvas.animate) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
   if (!quiet) announce(`${here().name} view. ${here().size}. ${here().note}`);
 }
-function setScale() { fit.half = here().half; U.uScale.value = here().S; U.uCore.value = here().core || 0; }
+function setScale() { fit.half = here().half; U.uScale.value = here().S; U.uCore.value = here().core || 0; U.uLight1.value = here().light || 1; }
 // A part of another stage brings its own scale with it.
 const goToStageOf = (id) => { if (stageOf(id) !== state.stage || pending) setStage(stageOf(id)); };
 const stageOrder = DOCS.STAGES.map((x) => x.id).filter((id) => STAGE[id]);
@@ -1106,6 +1109,7 @@ function renderStage() {
   for (const b of $('stageBar').children) b.setAttribute('aria-pressed', String(b.dataset.stage === st.id));
   $('badgeName').textContent = st.perUnit ? `${st.name} · ${st.size}${st.id === 'target' ? ' · drawn 1000× larger' : ''}` : `${st.name} · not to scale`;
   $('badgeNote').textContent = st.note;
+  $('stageBadge').classList.toggle('scaled', !!st.perUnit);
   $('card').dataset.stage = st.id;
   $('bCut').hidden = !st.canCut; $('bExplode').hidden = !st.canExplode;
   vesselButton.hidden = !vessel || st.id !== 'chamber';
@@ -1120,7 +1124,7 @@ function select(id, pc = null) {
   refreshLit(); renderList(); renderRecord();
   if(id){announce(partById.get(id).name+' selected');focusRecord()}
 }
-function setExplode(on,frame=true) {
+function setExplode(on,frame=true) {ov.dirty = true;
   if (on && !here().canExplode) return;
   on = state.explode = !!on;
   $('toolGroup').hidden = !here().canCut && !here().canExplode;
@@ -1372,6 +1376,7 @@ function setVisibility(parts, show) {
   for (const p of parts) {
     if (show) hiddenParts.delete(p.id);
     else hiddenParts.add(p.id);
+    ov.dirty = true;
   }
   state.hover = null;
   if (hiddenParts.has(state.select)) select(null);

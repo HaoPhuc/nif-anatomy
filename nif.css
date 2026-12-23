@@ -3,19 +3,19 @@
 #inspPanel[data-tab=machine] > #inspBody{position:relative;isolation:isolate}
 #inspPanel .chamber-art{
  display:block;position:absolute;z-index:-1;pointer-events:none;
- right:3%;top:8px;width:112px;height:112px;transform:none;filter:none;
+ right:4%;top:14px;width:84px;height:84px;transform:none;filter:none;
  fill:none;stroke:var(--art-line, #a4d8ff);stroke-width:1.1;
 }
 #inspPanel .chamber-art .quad{stroke-width:1.6}
 #inspPanel .chamber-art .beam{stroke:var(--art-accent, #6adaee);stroke-width:1.1;opacity:.75}
 #inspPanel .chamber-art .core{fill:var(--art-accent, #6adaee);stroke:none}
 #inspPanel .chamber-art .rim{stroke-width:1.4}
-@media(max-width:960px){#inspPanel .chamber-art{width:96px;height:96px}}
+@media(max-width:960px){#inspPanel .chamber-art{top:10px;width:78px;height:78px}}
 .top .brand .brand-mark .bm-target{fill:currentColor}
 /* Scale: the first row of the tools panel. */
 #toolbar #rowExplore:not([hidden]){flex-direction:column;align-items:stretch;gap:5px}
 #toolbar #rowExplore > .ts-g:nth-child(2){margin:0}
-#toolbar #rowExplore .stagebar{gap:2px;padding:2px;border-radius:var(--r);background:var(--field-bg)}
+#toolbar #rowExplore .stagebar{display:flex;align-items:stretch;gap:2px;padding:2px;border-radius:var(--r);background:var(--field-bg)}
 #toolbar .stagebar .stage-btn{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:44px;padding:4px 12px;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--ink);font:500 14px/1.15 var(--sans);text-align:left;white-space:nowrap;cursor:pointer}
 #toolbar .stage-btn b{font-weight:600}
 #toolbar .stage-btn .short{display:none}
@@ -24,7 +24,7 @@
 #toolbar .stage-btn[aria-pressed=true]{background:var(--hi-tint);border-color:var(--hi-line,var(--hi));color:var(--hi-text)}
 #toolbar .stage-btn:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
 /* What the diagram stands for, always on it. */
-.stage-badge{position:absolute;z-index:3;left:18px;bottom:20px;width:min(222px,calc(50% - 250px));pointer-events:none;color:var(--stage-ink,var(--ink));font:400 12px/1.4 var(--sans)}
+.stage-badge{position:absolute;z-index:3;left:24px;bottom:60px;width:min(222px,calc(50% - 250px));pointer-events:none;color:var(--stage-ink,var(--ink));font:400 12px/1.4 var(--sans)}
 .stage-badge b{display:block;font-weight:600;font-size:13px;margin-bottom:3px}
 .stage-badge span{color:var(--badge-muted)}
 #card .stage-badge #badgeScale{display:none}
@@ -56,7 +56,9 @@
  #toolbar .stage-btn .full,#toolbar .stage-btn small{display:none}
  #toolbar .stage-btn .short{display:block}
  .stage-badge{left:14px;max-width:calc(100% - 90px)}
- #card .stage-badge #badgeScale{display:flex;align-items:center;gap:6px;background:none;padding:3px 0;margin:0;font-size:12px}
+ #toolbar #toolGroup #bExplode svg{display:none}
+ #toolbar #toolGroup .tb,#toolbar #toolGroup #beamSwitch{padding-left:8px;padding-right:8px}
+ #card .stage-badge.scaled #badgeScale{display:flex;align-items:center;gap:6px;background:none;padding:3px 0;margin:0;font-size:12px}
 }
 #card .triad {background:#0e1118de;border:1px solid #ffffff24;border-radius:50%;pointer-events:auto}
 #triad [data-view]{cursor:pointer;pointer-events:all}
@@ -71,6 +73,8 @@
 #bOuterVessel[aria-pressed=mixed] .slash{stroke-dasharray:3 2}
 #toolbar #rowExplore #bOuterVessel .lbl{white-space:nowrap}
 #card #gSelected{top:var(--tools-bottom,74px)}
+@media(max-width:1320px){#card #gSelected{top:calc(var(--tools-bottom,74px) + 28px)}}
+@media(max-width:660px){#card #gSelected{top:calc(var(--tools-bottom,74px) + 54px)}}
 @media(max-width:420px){
  #toolbar #rowExplore #bOuterVessel{padding-inline:5px;gap:4px}
  #toolbar #rowExplore:has(#bOuterVessel:not([hidden])) #bCut .lbl{display:none}
