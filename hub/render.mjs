@@ -34,7 +34,7 @@ try {
   const send = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
   const run = async (js) => { const r = await send('Runtime.evaluate', { expression: `(async()=>{const A=window.__app;${js}})()`, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result?.result?.value; };
   await send('Page.enable'); await send('Runtime.enable'); await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 960, deviceScaleFactor: 2, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 1200, deviceScaleFactor: 2, mobile: false });
   await send('Page.navigate', { url: `http://127.0.0.1:${srv.address().port}/index.html` });
   let ready = false; for (let i = 0; i < 160 && !ready; i++) { await sleep(150); ready = await run('return !!(A&&A.ready&&A.ready())').catch(() => false); }
   if (!ready) throw new Error('page not ready');
@@ -43,12 +43,12 @@ try {
   const SHOTS = {
     cutaway: `A.setTheme('lab');A.setStage('chamber');A.setMode('cut');A.setBeams(true);A.homeView()`,
     exploded: `A.setTheme('lab');A.setStage('chamber');A.setMode('explode');A.homeView()`,
-    target: `A.setTheme('lab');A.setStage('target');A.setMode('cut');A.setBeams(true);A.homeView()`
+    target: `A.setTheme('lab');A.setStage('target');A.setMode('cut');A.setBeams(true);A.homeView();await new Promise(r=>setTimeout(r,900));A.goal.zoom*=0.66;A.setBeams(false);A.setBeams(true)`
   };
   for (const [name, js] of Object.entries(SHOTS)) {
     if (!want(name)) continue; await run(js); await sleep(1200);
     for (let i = 0; i < 80 && !(await run('return !!A.still()')); i++) await sleep(100);
-    await sleep(600); const s = await send('Page.captureScreenshot', { format: 'png', fromSurface: true, clip: { x: 0, y: 0, width: 1200, height: 960, scale: 1 } });
+    await sleep(600); const s = await send('Page.captureScreenshot', { format: 'png', fromSurface: true, clip: { x: 0, y: 0, width: 1500, height: 1200, scale: 1 } });
     fs.writeFileSync(path.join(raw, name + '.png'), Buffer.from(s.result.data, 'base64'));
   }
   ws.close();
@@ -60,7 +60,7 @@ for f in sorted(os.listdir(raw)):
     n=f[:-4]; im=Image.open(os.path.join(raw,f)).convert('RGBA'); w,h=im.size
     assert all(im.getpixel(p)[3]==0 for p in ((0,0),(w-1,0),(0,h-1),(w-1,h-1))), n+': background is not transparent'
     box=im.getchannel('A').point(lambda a:255 if a>8 else 0).getbbox(); assert box, n+': empty'
-    assert box[0]>0 and box[1]>0 and box[2]<w and box[3]<h, n+': machine touches the edge %s'%(box,)
+    assert box[0]>0 and box[1]>0 and box[2]<w and box[3]<h, n+': the drawing touches the edge %s'%(box,)
     c=im.crop(box); cw,ch=c.size
     if n=='cutaway':
         for s in (1800,900,240):

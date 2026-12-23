@@ -100,4 +100,26 @@ node checks/geometry.mjs
 ```powershell
 node checks/check.mjs . checks/smoke.json out/smoke
 ```
-@@MORE@@
+
+The same main suite against the one-file copy:
+
+```powershell
+node checks/pack.mjs; node checks/check.mjs . checks/offline.json out/offline
+```
+
+The wider matrix of window sizes, themes, contrast and deep links. In Windows PowerShell 5.1 run it from Git Bash, because `>` there writes a byte order mark.
+
+```bash
+node checks/gate/matrix.mjs --quick --numbered-ok --themes lab,greyscale,blueprint,dark --states "home;cut:A.setMode('cut');target:A.setStage('target');path:A.setStage('path');facility:A.setStage('facility');inspect:A.inspect('foa');apart:A.setApart(true)" --links "#part=foa&apart=1;#part=capsule&apart=1;#stage=target&cut=1&theme=dark;#hide=vessel&cut=1&theme=blueprint" > out/gate.json
+node checks/check.mjs . out/gate.json out/gate
+```
+
+`--numbered-ok` is right here: the port numbers are NIF's own.
+
+Counts on 23 December 2026: data 9 sections, main suite 226, gate matrix 845, one-file copy 82, all without failures.
+
+The hub pictures:
+
+```powershell
+node hub/render.mjs
+```
