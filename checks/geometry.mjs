@@ -98,4 +98,16 @@ ok('optic thicknesses', Object.entries(thick).every(([s, t]) => { const g = mesh
 // Everything of the chamber view stays out of the inside sphere unless it reaches in on purpose.
 for (const id of ['foa', 'beamPorts', 'diagPorts', 'instruments']) { const [lo] = radii(sub(id)); ok(`${id} stay outside the vacuum sphere`, lo >= 5, lo.toFixed(3)); }
 let slabs = 0; for (const id of ['mainAmp', 'powerAmp']) slabs += sub(id, 'Glass slabs')[0].count; ok('11 + 5 slabs', slabs === 16);
+// Beam path: each flat mirror sends the drawn beam from the way it comes to the way it leaves.
+const turns = { LM3: [[0, 0, 1], [1, 0, 0]], LM4: [[1, 0, 0], [0, 0, 1]], LM5: [[0, 0, 1], [1, 0, 0]], LM7: [[1, 0, 0], [0, 0, -1]], LM8: [[0, 0, -1], [-1, 0, 0]], Polariser: [[1, 0, 0], [0, 0, 1]] };
+const wrong = Object.entries(turns).filter(([n, [i, o]]) => {
+  const m = n === 'Polariser' ? sub('pockels', 'Polariser')[0] : meshes(of('mirrors').find((x) => x.userData.label.startsWith(n)))[0];
+  const want = new THREE.Vector3(...o).sub(new THREE.Vector3(...i)).normalize(), p = m.geometry.attributes.position, nn = m.geometry.attributes.normal, w = new THREE.Vector3(), areas = new Map(), ix = m.geometry.index.array, a = w.clone(), b = w.clone();
+  for (let k = 0; k < ix.length; k += 3) { w.fromBufferAttribute(p, ix[k]); a.fromBufferAttribute(p, ix[k + 1]).sub(w); b.fromBufferAttribute(p, ix[k + 2]).sub(w); const c = a.cross(b), key = c.clone().normalize().toArray().map((x) => x.toFixed(3)).join(); areas.set(key, (areas.get(key) || 0) + c.length()); }
+  const best = [...areas].sort((x, y) => y[1] - x[1])[0][0].split(',').map(Number); return Math.abs(new THREE.Vector3(...best).dot(want)) < 0.999;
+}).map(([n]) => n);
+ok('mirrors and polariser face the right way', !wrong.length, wrong.join());
+const amp = size(sub('powerAmp')), lm3 = size(meshes(of('mirrors').find((x) => x.userData.label === 'LM3')));
+ok('power amplifier stands clear of LM3 and its beam', amp.min.x > Math.max(lm3.max.x, -2.4 + 0.45), `${amp.min.x.toFixed(2)} against ${Math.max(lm3.max.x, -1.95).toFixed(2)}`);
+const tm = size(sub('tmp')); ok('thermal package is longer than the hohlraum', tm.max.z - tm.min.z > 11.24, (tm.max.z - tm.min.z).toFixed(2));
 console.log(`\n${bad ? bad + ' FAILED' : 'All geometry checks passed'}`); process.exit(bad ? 1 : 0);

@@ -164,7 +164,7 @@
         const pc = piece('foa', q, g, { apart: lift({ theta, phi }, 2.8, 6.4), front: inCut(theta, phi) });
         const mid = local.map((v) => [v.x * 7.02, v.y * 7.02, open, open]);
         add(pc, merge([ring(P.beam + 0.01, 0.74, 0.05, P.beamEnd + 0.002, 24),
-          plate(1.10, 1.02, 1.17, [[0, 0, 1.02, 0.94]], P.beamEnd + 0.05), plate(1.16, 1.08, 0.05, mid, 6.99)]), 'steel2', 'Mounting frame');
+          plate(1.10, 1.02, 1.19, [[0, 0, 1.02, 0.94]], P.beamEnd + 0.05), plate(1.16, 1.08, 0.05, mid, 6.99)]), 'steel2', 'Mounting frame');
         const shellBox = merge([plate(H.w, H.w, H.len, [[0, 0, H.w - 2 * H.wall, H.w - 2 * H.wall]]), ...[0.0, 0.5, H.len - 0.03].map((z) => plate(H.w + 0.008, H.w + 0.008, 0.03, [[0, 0, H.w - 0.02, H.w - 0.02]], z))]);
         addInst(pc, shellBox, 'steel', local.map((v) => at(v, H.from)), '4 module housings', { ex: axis.clone().multiplyScalar(H.to - H.from) });
         for (const [sub, tone, r, t, to] of D.optics) {
@@ -174,7 +174,7 @@
             for (let i = 0; i < p.count; i++) if (p.getZ(i) > 0 && p.getX(i) < 0) p.setZ(i, t / 2 - 0.018);
             body.computeVertexNormals();
           } else body = box(0.42, 0.42, t);
-          const list = sub.startsWith('2') ? [...local].sort((x, y) => y.x - x.x).slice(0, 2) : local;
+          const list = sub.startsWith('2') ? [...local].sort((x, y) => (y.x - x.x) * (theta < 90 ? 1 : -1)).slice(0, 2) : local;
           addInst(pc, body, tone, list.map((v) => at(v, r)), sub, { ex: axis.clone().multiplyScalar(to - r), mode: 'detail' });
         }
         const bp = piece('beams', q, g, {});
@@ -189,7 +189,7 @@
       const inst = [['Dante 1 · 143-274', 143.25, 274, 533.4], ['Dante 2 · 064-350', 64, 350, 533.4], ['SXI upper · 018-123', 18, 123.75, 254], ['SXI lower · 161-326', 161, 326.25, 254],
         ['GRH · 064-020', 64, 20, 533.4], ['MRS · 077-324', 77.5, 324.38, 533.4], ['ARIANE · 090-089', 90, 89, 533.4], ['DIXI · 090-100', 90, 100, 533.4]];
       const arms = [['Polar DIM · 000-000', 0, 0, 1.0, 2], ['DIM · 090-078', 90, 78.75, 1.0, 2], ['DIM · 090-315', 90, 315, 1.2, 2], ['TANDM · 090-124', 90, 123.75, 1.4, 1], ['TANDM · 090-348', 90, 348.75, 1.3, 1]];
-      const busy = new Set([...inst, ...arms].map(([, t, f]) => t + '/' + f)), short = (x) => String(Math.floor(x));
+      const busy = new Set([...inst, ...arms].map(([, t, f]) => t + '/' + f)), short = (x) => (x === 120.5 ? '121' : String(Math.floor(x))); // the port table prints 121-83
       for (const [theta, phi, mm] of DIAG) {
         const [tb, cv] = sized(mm), pc = piece('diagPorts', `P ${short(theta)}-${short(phi)}`, frame(theta, phi), { apart: lift({ theta, phi }, 1.6, 6.4), front: inCut(theta, phi) });
         add(pc, tb, 'steel2', 'Port tube'); if (!busy.has(theta + '/' + phi)) add(pc, cv, 'steel', 'Port cover');
@@ -243,13 +243,14 @@
       }
       const tmp = piece('tmp', 'Around the hohlraum', still(), { apart: right.clone().multiplyScalar(-10.5) });
       for (const s of [1, -1]) {
-        const sub = s > 0 ? 'Upper can' : 'Lower can', ex = V(0, 0, s * 3.6), o = { ex }, p = can(3.65, 3.8, 5.4, 0.15, 3.24), f = [[3.8, 4.4], [4.5, 4.4], [4.5, 4.75], [3.8, 4.75]];
+        const sub = s > 0 ? 'Upper can' : 'Lower can', ex = V(0, 0, s * 3.6), o = { ex }, p = can(3.65, 3.8, 5.8, 0.15, 3.24), f = [[3.8, 4.4], [4.5, 4.4], [4.5, 4.75], [3.8, 4.75]];
         split(tmp, s > 0 ? p : flip(p), 'alu', sub, o); split(tmp, s > 0 ? f : flip(f), 'alu', sub, o);
       }
       for (const z of [-1.3, 0.95]) split(tmp, [[3.82, z], [4.0, z], [4.0, z + 0.35], [3.82, z + 0.35]], 'steel2', 'Diagnostic band');
       const post = [[3.82, -0.95], [4.0, -0.95], [4.0, 0.95], [3.82, 0.95]];
-      for (const mid of [30, 150]) add(tmp, arc(post, mid, 80), 'steel2', 'Diagnostic band', { mode: 'back' }); // openings of 40° at 130° and of the cut sector
-      add(tmp, arc(post, -118, 40), 'steel2', 'Diagnostic band', { mode: 'front' }); add(tmp, arc(post, -60, 40), 'steel2', 'Diagnostic band', { mode: 'front' });
+      // Three posts leave three openings of 40°, at -10°, 110° and 230°.
+      for (const [from, len] of [[30, 80], [150, 80], [344, 6]]) add(tmp, arc(post, from, len), 'steel2', 'Diagnostic band', { mode: 'back' });
+      add(tmp, arc(post, 270, 74), 'steel2', 'Diagnostic band', { mode: 'front' });
       // Silicon arms towards the cryogenic positioner, phi = 15° (S10).
       const fork = new THREE.Shape(), g0 = 32 * DEG;
       fork.absarc(0, 0, 5.4, g0, Math.PI * 2 - g0, false); // opens away from the positioner
@@ -280,7 +281,7 @@
         add(cap, fromShell(Shell.solid(ball, r0, r1, inFront)), tone, sub, { ex, mode: 'lid' });
       });
       add(cap, new THREE.SphereGeometry(c.gas - 0.002, 64, 40).rotateX(Math.PI / 2), 'vapour', 'Fuel vapour');
-      const ft = new THREE.CylinderGeometry(0.01, 0.01, 1.98, 12).rotateZ(-Math.PI / 2).translate(1.06 + 0.99, 0, 0).rotateZ(75 * DEG);
+      const ft = new THREE.CylinderGeometry(0.01, 0.01, 2.12, 12).rotateZ(-Math.PI / 2).translate(1.05 + 1.06, 0, 0).rotateZ(75 * DEG);
       add(piece('fillTube', 'From the side', still(), { apart: right.clone().multiplyScalar(7.4) }), ft, 'glass', 'Tube');
       // Tent: tangent cone from the wall to the capsule, then over its pole.
       const wall = [T.r - T.wall - 0.002, 0.3], R = c.outer + 0.006, dist = Math.hypot(...wall), beta = Math.atan2(wall[1], wall[0]) + Math.acos(R / dist);
@@ -308,7 +309,7 @@
         add(pc, lieX(arc(prof)), 'film', 'Vacuum tube');
         add(pc, lieX(merge([ring(0.8, 1.0, 0.1, -L - 0.05), ring(0.8, 1.0, 0.1, L - 0.05), ring(0.6, 0.72, 0.07, -L / 2 - 0.035), ring(0.6, 0.72, 0.07, L / 2 - 0.035)])), 'steel2', 'Vacuum tube');
         add(pc, lieX(merge([cyl(0.8, 0.8, 0.1, -L - 0.2), cyl(0.8, 0.8, 0.1, L + 0.1)])), 'lens', 'Lenses');
-        add(pc, lieX(ring(0.07, 0.62, 0.06, -0.03)), 'dark', 'Pinhole plate');
+        add(pc, lieX(ring(0.07, 0.27, 0.06, -0.03)), 'dark', 'Pinhole plate');
       }
       filter('csf', 'Between switch and main amplifier', -10.4, -5.2, 0); filter('tsf', 'After the power amplifier', 3.4, 10.4, up);
       function amplifier(id, label, x, z, slots, filled) {
@@ -317,14 +318,14 @@
         addInst(pc, slab, 'slab', xs.slice(0, filled).map((q) => shift(q, 0, 0)), 'Glass slabs');
         const lamp = new THREE.CylinderGeometry(0.05, 0.05, 1.8, 12).rotateX(Math.PI / 2);
         addInst(pc, lamp, 'lamp', [-1, 1].flatMap((s) => seq(slots * 3, (i) => shift((i - (slots * 3 - 1) / 2) * pitch / 3, s * 1.02, 0))), 'Flashlamps');
-        const X = L / 2 + 0.9;
+        const X = L / 2 + 0.63;
         const bars = [-1, 1].flatMap((s) => [box(2 * X, 0.08, 0.08, 0, s * 1.2, 1.0), box(2 * X, 0.08, 0.08, 0, s * 1.2, -1.0), box(0.08, 2.4, 0.08, s * X, 0, 1.0), box(0.08, 2.4, 0.08, s * X, 0, -1.0), box(0.08, 0.08, 2.08, X, s * 1.2, 0), box(0.08, 0.08, 2.08, -X, s * 1.2, 0)]);
         add(pc, merge([...bars, box(2 * X, 2.4, 0.05, 0, 0, -1.06)]), 'steel2', 'Amplifier frame');
       }
-      amplifier('mainAmp', 'Cavity, 11 slabs', -14.6, 0, 11, 11); amplifier('powerAmp', 'After the switch, 5 slabs', 0.35, up, 7, 5);
+      amplifier('mainAmp', 'Cavity, 11 slabs', -14.6, 0, 11, 11); amplifier('powerAmp', 'After the switch, 5 slabs', 0.62, up, 7, 5);
       const sw = piece('pockels', 'Between filter and polariser', at(-3.9, 0));
       add(sw, lieX(plate(1.7, 1.7, 0.4, [[0, 0, 1.06, 1.06]], -0.2)), 'steel', 'Pockels cell'); add(sw, box(0.06, 1.06, 1.06), 'crystal', 'Pockels cell');
-      add(sw, box(0.08, 1.15, 1.75).rotateY(-45 * DEG).translate(1.5, 0, 0), 'crystal2', 'Polariser');
+      add(sw, box(0.08, 1.15, 1.75).rotateY(45 * DEG).translate(1.5, 0, 0), 'crystal2', 'Polariser');
       const mirror = (n, x, z, deg) => add(piece('mirrors', n, at(x, z)), merge([box(0.14, 1.3, 1.3), box(0.12, 0.9, 0.9, -0.13)]).rotateY(-deg * DEG), 'mirror', 'Mirror');
       // Plate normals bisect the incoming and outgoing beam; the back plate marks the rear.
       mirror('LM1 · bendable mirror', -19.1, 0, 0); mirror('LM2', -0.7, 0, 180); mirror('LM3', -2.4, up, -45);
@@ -348,12 +349,14 @@
       const site = new THREE.Group(); site.position.set(0, -58, 0); rootGroup.add(site);
       const B = D.bay, y0 = 24;
       add(piece('targetBay', 'Round the chamber', site), merge([arc([[B.rIn, -B.h / 2], [B.rOut, -B.h / 2], [B.rOut, B.h / 2], [B.rIn, B.h / 2]], -8, 236), arc([[0, -B.h / 2 - 1], [B.rOut, -B.h / 2 - 1], [B.rOut, -B.h / 2], [0, -B.h / 2]])]), 'concrete', 'Concrete wall');
-      add(piece('siteChamber', 'Chamber centre', site), new THREE.SphereGeometry(D.chamber.rShield, 48, 32).rotateX(Math.PI / 2), 'alu', 'Chamber');
+      const hall = piece('siteChamber', 'Chamber centre', site);
+      add(hall, new THREE.SphereGeometry(D.chamber.rShield, 48, 32).rotateX(Math.PI / 2), 'alu', 'Chamber');
+      add(hall, arc([[1.1, -B.h / 2], [1.45, -B.h / 2], [1.45, -5.3], [1.1, -5.38]]), 'concrete', 'Column');
       [1, -1].forEach((s, i) => {
         const x = s * 30, bay = piece('laserBays', `Laser bay ${i + 1}`, site, { apart: V(s * 14, 18, 0) });
         add(bay, box(24, B.length, 0.6, x, y0 + B.length / 2, -9.3), 'concrete', 'Hall floor');
         const xs = seq(12, (k) => x + (k < 6 ? -1 : 1) * 6 + ((k % 6) - 2.5) * 1.65);
-        addInst(bay, box(1.3, 112, 2.6), 'accent', xs.map((q) => shift(q, y0 + B.length / 2, -5.4)), 'Beam bundles');
+        addInst(bay, box(1.3, 112, 2.6), 'accent', xs.map((q) => shift(q, y0 + B.length / 2, -7.7)), 'Beam bundles');
         const yard = piece('switchyards', `Switchyard ${i + 1}`, site, { apart: V(s * 16, -4, 0) }), W = 22, L = 34, Hh = 30, bars = [], b = 0.5;
         for (const a of [-1, 0, 1]) for (const c of [-1, 0, 1]) bars.push(box(b, b, Hh, a * W / 2, c * L / 2, 0));
         for (const z of [-15, -5, 5, 15]) { for (const a of [-1, 0, 1]) bars.push(box(b, L, b, a * W / 2, 0, z)); for (const c of [-1, 0, 1]) bars.push(box(W, b, b, 0, c * L / 2, z)); }

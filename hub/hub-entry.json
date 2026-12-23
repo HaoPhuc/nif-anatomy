@@ -19,7 +19,7 @@
       "name": "Laser inertial confinement",
       "deviceName": "NIF",
       "topology": "icf",
-      "fieldTag": "No magnetic field · Indirect drive",
+      "fieldTag": "No magnetic confinement · Indirect drive",
       "accent": "#5cc4e6",
       "keyFigure": ["192 beams", "on an 11 mm target"],
       "hero": "/heroes/hero-nif-cutaway.webp",

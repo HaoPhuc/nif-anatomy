@@ -1,6 +1,6 @@
 # National Ignition Facility
 
-An interactive 3D anatomy of the National Ignition Facility (NIF) at Lawrence Livermore National Laboratory, United States. NIF fires 192 laser beams at a target 11 mm tall to make its fuel fuse. It has no magnetic field.
+An interactive 3D anatomy of the National Ignition Facility (NIF) at Lawrence Livermore National Laboratory, United States. NIF fires 192 laser beams at a target 11 mm tall to make its fuel fuse. It does not use a magnetic field to hold the plasma.
 
 Open **index.html** in a browser with WebGL and keep the other files beside it. No install, account or server is needed.
 
@@ -60,7 +60,7 @@ Every value on the page has a tag. A source tag opens the publication. *Derived*
 - Concrete shield: 40 cm in the engineering paper, 0.3 m on an LLNL web page. The paper is drawn
 - Direct-drive ports: 77.5° in the port table and the 1999 paper, 72.5° in the text of the user guide. The table is drawn
 - Tent film: 45 nm for shot N221204, 30 nm in a 2017 paper. The shot value is used
-- Laser energy: 1.8 MJ design, 2.2 MJ highest stated, 1.9 MJ temporary cap during refurbishment in 2025
+- Laser energy: 1.8 MJ design, 2.2 MJ highest stated, 1.9 MJ temporary cap in the FY2025 report, 2.065 MJ used on 1 October 2025
 
 **Open gaps**
 

@@ -56,7 +56,7 @@
   // ---------- Chamber ----------
   part('shell', 'Chamber wall', 'wall', 1, 'An aluminium sphere that holds the vacuum. Every laser beam and every instrument points at its centre.', [
     ['Inside diameter', '10 m', ['S1', 'S6']], ['Wall', '10 cm', 'S6'], ['Alloy', 'Aluminium A5083-0', 'S6'], ['Plates', '18, welded', 'S6'],
-    ['Mass before concrete', '≈ 130 tons', 'S6'], ['Shot vacuum', '5 × 10⁻⁵ Torr, or 5 × 10⁻⁶ Torr for cryogenic targets', 'S7'], ['Holes', 'Over 200', 'S6'], ['Holes drawn', '72 + 110 + 5 = 187. The last five are for positioners and alignment', d]
+    ['Mass before concrete', '≈ 130 tons', 'S6'], ['Shot vacuum required, 1999 paper', '5 × 10⁻⁵ Torr, or 5 × 10⁻⁶ Torr for cryogenic targets', 'S7'], ['Holes', 'Over 200', 'S6'], ['Holes drawn', '72 + 110 + 5 = 187. The last five are for positioners and alignment', d]
   ], 'The plates follow a cube blown up into a sphere, three strips to a side, like a volleyball. The seams are not drawn.', { basis: 'spec' });
   sheet('shell', 'Aluminium shell', [['Inner radius', '5 m', 'S1'], ['Outer radius', '5 + 0.10 = 5.10 m', d], ['Plate size', '2.4 × 6.9 m, about 7.5 tons each', 'S6']], 'The wall was welded from thick formed plates.');
   part('shield', 'Concrete shield', 'wall', 1, 'Concrete sprayed on the outside of the chamber. Boron in it absorbs neutrons from fusion reactions.', [
@@ -70,19 +70,19 @@
   part('pedestal', 'Pedestal', 'wall', 1, 'A concrete column carries the chamber from below.', [
     ['Material', 'Concrete', 'S6'], ['Side supports', '17 seismic restraints, not drawn', 'S6'], ['Pedestal size', null, u], ['Shape drawn', 'Plain ring', a]
   ], 'The restraints tie the sphere to the building above and below its equator.');
-  sheet('pedestal', 'Concrete pedestal', [['Outer radius drawn', '2.6 m', a], ['Height drawn', '3.4 m', a]], 'The column is cut short in the drawing.');
+  sheet('pedestal', 'Concrete pedestal', [['Outer radius drawn', '1.45 m', a], ['Height drawn', '3.5 m', a]], 'The column is cut short in the drawing.');
 
   part('beams', 'Laser beams', 'entry', 48, '192 beams arrive in 48 groups of four, called quads. Half come from above and half from below. The light is ultraviolet and invisible. Violet is a false colour.', [
-    ['Beams', '192', 'S2'], ['Quads', '48', 'S2'], ['Cone angles from the pole', '23.5°, 30°, 44.5° and 50°', ['S1', 'S2']], ['Design energy', '1.8 MJ', 'S13'], ['Highest stated energy', '2.2 MJ', 'S2'], ['Cap during refurbishment', '1.9 MJ', 'S24'], ['Peak power, N221204', '440 TW', 'S14'], ['Wavelength at the target', '351 nm', ['S14', 'S23']]
+    ['Beams', '192', 'S2'], ['Quads', '48', 'S2'], ['Cone angles from the pole', '23.5°, 30°, 44.5° and 50°', ['S1', 'S2']], ['Design energy', '1.8 MJ', 'S13'], ['Highest stated energy', '2.2 MJ', 'S2'], ['Temporary cap, FY2025 report', '1.9 MJ', 'S24'], ['Used on 1 October 2025', '2.065 MJ', 'S21'], ['Peak power, N221204', '440 TW', 'S14'], ['Wavelength at the target', '351 nm', ['S14', 'S23']]
   ], 'Beams are drawn as straight pyramids that meet at the chamber centre. In a shot they aim through the two hohlraum openings. The target view shows that.', { basis: 'spec' });
   sheet('beams', 'Beam', [['Beam at the lens', '≈ 37 cm square', 'S13'], ['Lens to focus', '7.7 m', ['S2', 'S13']], ['Directions', 'One published angle pair per beam', 'S5']], 'Four beams make one quad.');
   part('foa', 'Final optics assemblies', 'entry', 48, 'Each assembly takes one quad. Crystals turn infrared light into ultraviolet, a lens focuses it, and glass shields catch debris from the target.', [
     ['Assemblies', '48', ['S13', 'S23']], ['Beams per assembly', '4', 'S13'], ['Beam spacing', '55.7 cm across, 63.2 cm along the polar angle', 'S2'], ['Conversion', '1,053 nm to 351 nm', 'S23'], ['Mass of one module, empty', '≈ 400 lb (180 kg)', 'S13'], ['Overall size', null, u], ['Attachment hardware', null, u]
   ], 'Optic order, thicknesses and spacing between beams are published. Distances between the optics, housings and frame are drawing choices.', { sources: ['S5'] });
   sheet('foa', 'Mounting frame', [['Function', 'Holds four optics modules on the port', 'S13'], ['Shape drawn', 'Square box with four openings', a], ['Bolting', null, u]], 'The frame stays on the chamber when a module is exchanged.');
-  sheet('foa', '4 module housings', [['Name at NIF', 'Integrated optics module (IOM)', 'S13'], ['Inside during use', '10 Torr of clean dry air', 'S13'], ['Size drawn', '0.50 × 0.50 × 0.93 m', a]], 'One housing per beam. The page draws the walls thin so the optics can be seen when they slide out.');
+  sheet('foa', '4 module housings', [['Name at NIF', 'Integrated optics module (IOM)', 'S13'], ['Inside during use', '10 Torr of clean dry air', 'S13'], ['Size drawn', '0.50 × 0.50 × 1.05 m', a]], 'One housing per beam. The page draws the walls thin so the optics can be seen when they slide out.');
   sheet('foa', '4 vacuum windows', [['Material', 'Fused silica', 'S13'], ['Thickness', '4.3 cm', 'S13'], ['Order', '1st', 'S13']], 'Separates the argon-filled beam tube from the module.');
-  sheet('foa', '2 polarisation rotators', [['Beams fitted', '2 of 4', 'S13'], ['Order', '2nd', 'S13'], ['Which two, drawn', 'The outer pair in polar angle', a], ['Thickness', null, u], ['Thickness drawn', '1 cm', a]], 'Crossed polarisation smooths the light on the target.');
+  sheet('foa', '2 polarisation rotators', [['Beams fitted', '2 of 4', 'S13'], ['Order', '2nd', 'S13'], ['Which two, drawn', 'The pair further from the pole', a], ['Thickness', null, u], ['Thickness drawn', '1 cm', a]], 'Crossed polarisation smooths the light on the target.');
   sheet('foa', '4 doubler crystals', [['Material', 'KDP crystal', 'S13'], ['Thickness', '1.1 cm', 'S13'], ['Order', '3rd', 'S13']], 'Turns part of the infrared light green (527 nm).');
   sheet('foa', '4 phase plates', [['Place', 'Between the two crystals', 'S13'], ['Order', '4th', 'S13'], ['Thickness', null, u], ['Thickness drawn', '1 cm', a]], 'A fine surface relief sets the size and shape of the focal spot.');
   sheet('foa', '4 tripler crystals', [['Material', 'Deuterated KDP crystal', 'S13'], ['Thickness', '0.9 cm', 'S13'], ['Order', '5th', 'S13']], 'Mixes green and leftover infrared light into ultraviolet (351 nm).');
@@ -99,33 +99,33 @@
     ['Ports listed', '110', 'S3'], ['Usual sizes', '177.8, 254, 482.6 and 533.4 mm', 'S3'], ['Largest', '950.8 mm, port 116-316', 'S3'], ['Flange hardware', null, u]
   ], 'A port name is its direction. Port 90-315 is 90° from the top and 315° around.', { basis: 'spec' });
   sheet('diagPorts', 'Port tube', [['Direction and diameter', 'One published row per port', 'S3'], ['Length drawn', 'Through the concrete to 5.65 m', a]], 'Inner diameter is taken as the listed size.');
-  sheet('diagPorts', 'Port cover', [['Thickness drawn', '4 cm', a]], 'Drawn on every port. Many carry an instrument in reality.');
+  sheet('diagPorts', 'Port cover', [['Thickness drawn', '4 cm', a]], 'Drawn on every port without a drawn instrument. Many more carry an instrument in reality.');
   part('tarpos', 'Target positioners', 'tools', 2, 'A long arm holds the target at the chamber centre. One of the two can keep a frozen fuel layer cold.', [
-    ['CryoTARPOS', 'Port 90-015, for frozen fuel layers', 'S10'], ['TARPOS', 'Port 90-239', 'S10'], ['Length', '7 m', ['S8', 'S20']], ['Travel around the centre', '± 5 cm', 'S10'], ['Roll', '± 14°', 'S10'], ['Position drawn', 'CryoTARPOS extended, TARPOS retracted', a]
+    ['CryoTARPOS', 'Port 90-015, for frozen fuel layers', 'S10'], ['TARPOS', 'Port 90-239', 'S10'], ['Length', '7 m', ['S8', 'S20']], ['Length drawn', '5.8 m extended, 2.2 m retracted', a], ['Travel around the centre', '± 5 cm', 'S10'], ['Roll', '± 14°', 'S10'], ['Position drawn', 'CryoTARPOS extended, TARPOS partly retracted', a]
   ], 'Only one arm can hold the target at a time.');
   sheet('tarpos', 'Boom', [['Length', '7 m', ['S8', 'S20']], ['Profile drawn', 'Tapered tube', a]], 'The target must not shake when the laser fires.');
-  sheet('tarpos', 'Target holder', [['Cold rod', 'About 7 K', 'S20'], ['Shield around it', '60 K', 'S20'], ['Shape drawn', 'Cone', a]], 'The real cryogenic holder has a shroud that opens just before the shot.');
+  sheet('tarpos', 'Target holder', [['Cold rod, 2008 design', 'About 7 K', 'S20'], ['Shield around it, 2008 design', '60 K', 'S20'], ['Shape drawn', 'Cone', a]], 'The real cryogenic holder has a shroud that opens just before the shot.');
   sheet('tarpos', 'Outer housing', [['Length drawn', '3 m', a]], 'The arm retracts into a vacuum housing outside the chamber.');
   part('dims', 'Instrument manipulators', 'tools', 5, 'Telescopic arms that push cameras and detectors close to the target, then pull them out.', [
     ['Two-stage arms (DIM)', '3, at 0-0, 90-078 and 90-315', 'S11'], ['Single-stage arms (TANDM)', '2, at 90-124 and 90-348', 'S12'], ['Reach drawn', 'Tip 1.0 to 1.4 m from the centre', a], ['Shape', 'Schematic tubes', a]
   ], 'The arm at 90-348 can hold a room-temperature target instead of a diagnostic.');
   sheet('dims', 'Housing', [['Length drawn', '2.4 m', a]], 'Part of the arm that stays outside.');
-  sheet('dims', 'Extension tube', [['Stages', '2 on a DIM, 1 on a TANDM', 'S11'], ['Diameter drawn', '30 cm', a]], 'Moves in vacuum through the port.');
+  sheet('dims', 'Extension tube', [['Stages', '2 on a DIM, 1 on a TANDM', 'S11'], ['Diameter drawn', '30 cm. Outer stage of a DIM 40 cm', a]], 'Moves in vacuum through the port.');
   sheet('dims', 'Instrument', [['Shape drawn', 'Cone', a]], 'Cameras and detectors are exchanged between experiments.');
-  part('instruments', 'Fixed diagnostics', 'tools', 8, 'Instruments with a permanent port. Together they measure how hot the hohlraum gets, what shape the hot spot has and how many neutrons come out.', [
+  part('instruments', 'Fixed diagnostics', 'tools', 8, 'Instruments that usually sit on one port. Together they measure how hot the hohlraum gets, what shape the hot spot has and how many neutrons come out.', [
     ['Drawn', '8 examples', a], ['Port positions', 'LLNL lists', ['S5', 'S12']], ['Housing shape', 'Schematic cylinder', a]
   ], 'Neutron time-of-flight detectors stand outside this view, about 20 m from the target.', { countNote: 'The guide lists many more instruments. Eight show the main kinds.' });
   sheet('instruments', 'Instrument housing', [['Size drawn', 'Port diameter × 1.1 m', a], ['Instrument drawing', null, u]], 'The label names the instrument and its port.');
   part('alignment', 'Alignment instruments', 'tools', 3, 'These give the whole facility one shared point to aim at: the exact centre of the chamber.', [
     ['Target alignment sensor (TAS)', 'Port 90-147', 'S5'], ['Chamber centre reference (CCRS)', 'Ports 90-060 and 90-330', 'S5'], ['TAS views of the target', 'Top, bottom and two sides', 'S12'], ['Shape', 'Schematic', a]
-  ], 'The sensor lets beams and target be aligned separately, then retracts before the shot.');
+  ], 'The sensor shows the target and the alignment beams in the same picture. It is taken out before the shot.');
   sheet('alignment', 'Sensor arm', [['Length drawn', '4 m', a]], 'Reaches in from the equator.');
   sheet('alignment', 'Sensor head', [['Mirrors', 'Two annular mirrors for the alignment beams', 'S12'], ['Shape drawn', 'Open frame', a]], 'The target would sit inside the frame. It is drawn pulled back.');
   sheet('alignment', 'Telescope', [['Pair', 'Two views at right angles', 'S5'], ['Shape drawn', 'Tube', a]], 'The angles 60° and 330° are 90° apart.');
   part('target', 'Target at true size', 'tools', 1, 'This is the real size of the target next to the chamber. Zoom in on the centre to find it, or switch to the target view.', [
     ['Height', '11.24 mm', 'S14'], ['Diameter', '6.4 mm', 'S14'], ['Chamber to target', '10 m ÷ 11.24 mm ≈ 890 to 1', d]
   ], 'If the target were a 4 cm ball, the chamber would be about 36 m across.', { basis: 'spec' });
-  sheet('target', 'Hohlraum outline', [['Shape', 'Plain cylinder', a]], 'The detail is in the target view.');
+  sheet('target', 'Hohlraum outline', [['Shape', 'Plain cylinder', a], ['Cooling arms', 'Left out at this scale', a]], 'The detail is in the target view. The gap to the holder is where the cooling arms belong.');
 
   // ---------- Target ----------
   part('hohlraum', 'Hohlraum', 'hohl', 1, 'A tiny metal can. Laser light hits its inner wall and turns into X-rays. The X-rays press on the capsule from all sides. This method is called indirect drive.', [
@@ -138,19 +138,19 @@
   ], 'The hole size was set for shot N210808 in 2021 and the N221204 design kept it. Window details are the general NIF build.', { basis: 'spec', sources: ['S16'] });
   sheet('leh', 'Gold washer', [['Function', 'Sets the hole size', 'S18'], ['Hole', '3.1 mm', 'S14'], ['Outside diameter drawn', '4.4 mm', a], ['Thickness drawn', '30 µm', a]], 'A separate ring on the end of the hohlraum.');
   sheet('leh', 'Pressure window', [['Film', '500 nm polyimide with 25 nm aluminium', ['S17', 'S18']], ['Mounting washer', '120 µm aluminium', 'S17'], ['Film drawn', '10 µm, 20 times too thick', a]], 'Film and washer are drawn as one piece.');
-  sheet('leh', 'Storm window', [['Distance to pressure window', 'About 700 µm', 'S18'], ['Film thickness', null, u], ['Film drawn', '10 µm', a]], 'Stops air from freezing on the pressure window. The source prints both 100 nm and 100 µm for this film, so no value is given here.');
+  sheet('leh', 'Storm window', [['Holder', 'Not drawn', a], ['Distance to pressure window', 'About 700 µm', 'S18'], ['Film thickness', null, u], ['Film drawn', '10 µm', a]], 'Stops air from freezing on the pressure window. The source prints both 100 nm and 100 µm for this film, so no value is given here.');
   part('tmp', 'Thermal package', 'hohl', 1, 'An aluminium can around the hohlraum. It holds the parts in line and spreads the cold evenly.', [
-    ['Build', 'Two machined halves', 'S17'], ['Material', 'Aluminium', 'S17'], ['Shell', 'About 150 µm', 'S25'], ['Side openings', 'Windows for X-ray views', 'S17'], ['Outside diameter', null, u], ['Outside diameter drawn', '7.6 mm', a]
+    ['Build', 'Two machined halves', 'S17'], ['Material', 'Aluminium', 'S17'], ['Shell thickness', null, u], ['Shell, ceramic version for magnetised targets', 'About 150 µm', 'S25'], ['Shell drawn', '150 µm', a], ['Typical length', '11.6 mm', 'S25'], ['Side openings', 'Windows for X-ray views', 'S17'], ['Outside diameter', null, u], ['Outside diameter drawn', '7.6 mm', a]
   ], 'Even heat flow matters because the fuel ice must be the same thickness all round.');
-  sheet('tmp', 'Upper can', [['Shell', 'About 150 µm', 'S25'], ['Shape drawn', 'Plain cylinder with a cooling flange', a]], 'The flange takes the silicon cooling arm.', 'tmp-can');
+  sheet('tmp', 'Upper can', [['Shell drawn', '150 µm', a], ['Shape drawn', 'Plain cylinder with a cooling flange', a]], 'The flange takes the silicon cooling arm.', 'tmp-can');
   SUBMAP['tmp|Lower can'] = 'tmp-can';
   sheet('tmp', 'Diagnostic band', [['Material', 'Aluminium', 'S18'], ['Height drawn', '2.6 mm', a], ['Openings drawn', '3', a]], 'Surrounds the middle and carries the viewing windows.');
   part('arms', 'Cooling arms', 'hohl', 2, 'Two silicon arms hold the package and carry its heat to the cold rod of the positioner.', [
     ['Arms', 'Two, one at each end', 'S18'], ['Material', 'Silicon', 'S18'], ['Target temperature', 'About 18 K', 'S8'], ['Size', null, u], ['Shape drawn', 'Flat forked arm', a]
   ], 'At 18 K (−255 °C) hydrogen fuel is solid.');
-  sheet('arms', 'Silicon arm', [['Thickness drawn', '0.5 mm', a], ['Length drawn', '14 mm', a]], 'The arms end at the edge of the drawing.');
+  sheet('arms', 'Silicon arm', [['Thickness drawn', '0.5 mm', a], ['Reach from the target axis, drawn', '14 mm', a]], 'The arms end at the edge of the drawing.');
   part('targetBeams', 'Beams at the target', 'hohl', 2, 'All 192 beams cross the two entrance holes and land on the inside wall in rings. Outer beams hit near the ends. Inner beams reach the middle.', [
-    ['Beams per end', '96', d], ['Inner cones', '23.5° and 30°', 'S2'], ['Outer cones', '44.5° and 50°', 'S2'], ['Laser energy, N221204', '2.05 MJ', 'S14'], ['Peak power', '440 TW', 'S14'], ['Aim drawn', 'Through the centre of each hole', a], ['Beam width at the hole drawn', '0.6 mm', a]
+    ['Beams per end', '96', d], ['Inner cones', '23.5° and 30°', 'S2'], ['Outer cones', '44.5° and 50°', 'S2'], ['Laser energy, N221204', '2.05 MJ', 'S14'], ['Peak power', '440 TW', 'S14'], ['Aim drawn', 'Through the centre of each hole', a], ['Beam width at the hole drawn', 'About 0.3 mm', a]
   ], 'The angles are published. The exact aim of each beam is not. The drawn rings show the idea.');
   sheet('targetBeams', 'Outer cone beams', [['Beams per end', '16 quads × 4 = 64', d], ['Angles', '44.5° and 50°', 'S2']], 'Heat the wall near the entrance holes.');
   sheet('targetBeams', 'Inner cone beams', [['Beams per end', '8 quads × 4 = 32', d], ['Angles', '23.5° and 30°', 'S2']], 'Heat the wall around the middle of the capsule.');
@@ -189,7 +189,7 @@
     ['Slabs', '11', 'S13'], ['Times the beam passes', '4', 'S13'], ['Energy per beam, in and out of the main laser', '≈ 1 J to over 20 kJ', 'S2'], ['Flashlamps in the facility', '7,680', 'S9'], ['Slabs in the facility', '192 × (11 + 5) = 3,072', d], ['Slabs, LLNL fact sheet', 'More than 3,100', 'S9']
   ], 'The fact sheet and the slab count per beam do not quite agree. The sheet may include spares.');
   for (const id of ['powerAmp', 'mainAmp']) {
-    sheet(id, 'Glass slabs', [['Material', 'Neodymium-doped glass', 'S2'], ['Size', '46 × 81 × 4 cm', 'S13'], ['Mass', 'About 42 kg', 'S13'], ['Tilt drawn', '57° to the beam axis', a]], 'The tilt lets light of one polarisation through without reflection (Brewster’s angle).', 'slabs');
+    sheet(id, 'Glass slabs', [['Material', 'Neodymium-doped glass', 'S2'], ['Size', '46 × 81 × 4 cm', 'S13'], ['Mass', 'About 42 kg', 'S13'], ['Tilt drawn', '57° between the beam and a line straight out of the slab face', a]], 'The tilt lets light of one polarisation through without reflection (Brewster’s angle).', 'slabs');
     sheet(id, 'Flashlamps', [['Length', '≈ 6 ft (1.8 m)', 'S13'], ['Diameter', '4 cm', 'S13'], ['Lamps drawn', 'Representative', a]], 'Xenon lamps on both sides light up the glass.', 'lamps');
     sheet(id, 'Amplifier frame', [['Shape', 'Schematic', a]], 'Real frames hold eight beams together.', 'ampframe');
   }
@@ -205,7 +205,7 @@
   sheet('pockels', 'Pockels cell', [['Crystal', 'KDP', 'S13'], ['Frame', 'Schematic', a]], 'Thin plasma acts as a see-through electrode on each face.');
   sheet('pockels', 'Polariser', [['Function', 'Passes or reflects by polarisation', 'S13'], ['Angle drawn', '45°', a]], 'Sends the pulse either to mirror LM2 or out of the cavity.');
   part('mirrors', 'Mirrors', 'laser', 7, 'Mirrors fold the path inside the laser and steer the finished beam round to the chamber.', [
-    ['LM1', 'Bendable mirror at the far end', 'S13'], ['LM2 and LM3', 'Beside the switch', 'S13'], ['LM4 and the next', 'Two mirrors in the switchyard', 'S13'], ['In the target bay', '2 or 3 more after the switchyard, then LM8', 'S13'], ['Drawn after the laser', 'LM4, LM5, LM7 and LM8', a]
+    ['LM1', 'Bendable mirror at the far end', 'S13'], ['LM2 and LM3', 'Beside the switch', 'S13'], ['LM4 and the next', 'Two mirrors in the switchyard', 'S13'], ['In the target bay', '2 or 3 more. LM8 is the last', 'S13'], ['Drawn after the laser', 'LM4, LM5, LM7 and LM8', a]
   ], 'LM1 changes shape to correct errors in the beam. LM8 is the last mirror and points the beam at the chamber centre.', { countNote: 'The number after the switchyard differs from beam to beam.' });
   sheet('mirrors', 'Mirror', [['Shape drawn', 'Square plate', a], ['Angles', 'Schematic', a]], 'The real mirrors are coated for infrared light.');
   part('pathLight', 'Light path', 'laser', 1, 'Follow one beam. Orange stands for infrared light and violet for ultraviolet. Both are invisible in reality.', [
@@ -222,21 +222,22 @@
   // ---------- Facility ----------
   part('laserBays', 'Laser bays', 'site', 2, 'Two long halls hold the main lasers. Each has 96 beams, packed eight at a time in 12 bundles.', [
     ['Length', '122 m', 'S9'], ['Beams per bay', '96', 'S2'], ['Groups per bay', '2 clusters × 6 bundles × 8 beams', 'S2'], ['Width and height', null, u], ['Position drawn', 'Schematic, side by side', a]
-  ], 'The control room lies on the same side of the chamber. LLNL’s chamber map gives the directions.', { sources: ['S5'] });
+  ], 'LLNL’s chamber map puts the control room at 90°. Placing the bays on that side is a drawing choice.', { sources: ['S5'] });
   sheet('laserBays', 'Hall floor', [['Length', '122 m', 'S9'], ['Width drawn', '24 m', a]], 'Walls and roof are left out.');
-  sheet('laserBays', 'Beam bundles', [['Per bay', '12', 'S2'], ['Beams in each', '8', 'S2'], ['Cross-section drawn', '1.3 × 2.6 m', a]], 'Each bar stands for eight beams side by side and stacked.');
+  sheet('laserBays', 'Beam bundles', [['Per bay', '12', 'S2'], ['Beams in each', '8', 'S2'], ['Cross-section drawn', '1.3 × 2.6 m', a]], 'Each bar stands for eight beams. It rests on the floor in the drawing.');
   part('switchyards', 'Switchyards', 'site', 2, 'Mirrors here turn the flat rows of beams into a ball of beams that all point inwards.', [
-    ['Switchyards', '2', 'S5'], ['Side of the chamber', 'Switchyard 1 at 0°, switchyard 2 at 180°', 'S5'], ['Bundle split', 'Upper quad and lower quad', 'S2'], ['Size', null, u], ['Shape drawn', 'Open frame', a]
+    ['Switchyards', '2', 'S5'], ['Side of the chamber', 'Switchyard 1 at 0°, switchyard 2 at 180°', 'S5'], ['Bundle split', 'Upper quad and lower quad', 'S2'], ['Height', '30 m', 'S9'], ['Length and width', null, u], ['Shape drawn', 'Open frame', a]
   ], 'Each bundle splits in two: one quad goes to the top of the chamber, one to the bottom.');
   sheet('switchyards', 'Steel frame', [['Shape', 'Schematic', a]], 'Real mirror towers fill this space.');
   part('targetBay', 'Target bay', 'site', 1, 'A round concrete hall around the chamber. Its thick wall keeps neutrons in.', [
-    ['Inside diameter', '30 m', ['S8', 'S9']], ['Height', '30 m', 'S8'], ['Wall', '2 m', 'S9'], ['Height of the chamber in the hall', null, u], ['Height drawn', 'Chamber at mid-height', a]
+    ['Diameter', '30 m', ['S8', 'S9']], ['Drawn as', 'Inside diameter', a], ['Height', '30 m', 'S8'], ['Wall', '2 m', 'S9'], ['Height of the chamber in the hall', null, u], ['Height drawn', 'Chamber at mid-height', a]
   ], 'Floors at several levels surround the chamber. Their as-built heights are not public in the sources used here.', { basis: 'spec' });
-  sheet('targetBay', 'Concrete wall', [['Thickness', '2 m', 'S9'], ['Opening drawn', 'Front quarter removed', a]], 'Beam tubes pass through openings that are not drawn.');
+  sheet('targetBay', 'Concrete wall', [['Thickness', '2 m', 'S9'], ['Opening drawn', 'Front third removed', a]], 'Beam tubes pass through openings that are not drawn.');
   part('siteChamber', 'Chamber in the hall', 'site', 1, 'The 10 m target chamber at the same scale as the buildings.', [
     ['Inside diameter', '10 m', 'S1'], ['Outside diameter with concrete', '2 × 5.50 = 11.0 m', d]
   ], 'Open the chamber view to look inside.', { basis: 'spec' });
   sheet('siteChamber', 'Chamber', [['Shape', 'Plain sphere', a]], 'Ports appear in the chamber view.');
+  sheet('siteChamber', 'Column', [['Shape and height drawn', 'Plain ring down to the floor', a]], 'Stands for the pedestal. Its real height is not published.');
 
   // Rows that differ from piece to piece.
   const byId = Object.fromEntries(PARTS.map((p) => [p.id, p])), P = root.NIF_PORTS;
@@ -244,7 +245,7 @@
     ['Dante 1 · 143-274', 'X-ray power from the lower hohlraum opening. This gives its temperature'], ['Dante 2 · 064-350', 'The same from above'],
     ['SXI upper · 018-123', 'X-ray picture of the upper entrance hole'], ['SXI lower · 161-326', 'X-ray picture of the lower entrance hole'],
     ['GRH · 064-020', 'Gamma rays, for the time and length of the burn'], ['MRS · 077-324', 'Neutron energies, for how dense the fuel got'],
-    ['ARIANE · 090-089', 'X-ray pictures in quick succession, at high neutron yield'], ['DIXI · 090-100', null]
+    ['ARIANE · 090-089', 'X-ray pictures in quick succession, at high neutron yield'], ['DIXI · 090-100', 'Very fast X-ray pictures of the shape of the implosion']
   ].map(([k, v]) => [k, [['Measures', v, v ? 'S12' : u], ['Port', k.split(' · ')[1], 'S5']]])) });
   if (P) {
     const at = (t, f) => [['Direction, from the top / around', `${t}° / ${f}°`, 'S4']];
@@ -339,7 +340,7 @@
     ['Vacuum pumps and target loading station', 'Published only in design-stage descriptions.', 'S20'],
     ['Port flanges, bolts and seals', 'No public hardware table was found.', u],
     ['Beam correction and measuring packages', 'Left out to keep the path readable.', 'S13'],
-    ['Short-pulse beamlines (ARC)', 'A separate system that uses one quad.', 'S5']
+    ['Short-pulse beamlines (ARC)', 'A separate system that uses two beams of quad Q35T.', 'S12']
   ];
   const HEADLINE = [['Laser beams', '192', 'S2'], ['Chamber inside diameter', '10 m', 'S1'], ['Design laser energy', '1.8 MJ', 'S13'], ['Highest fusion yield', '8.6 MJ', 'S21']];
   // N210808 is the last NIF shot for which the paper gives Lawson parameters.
