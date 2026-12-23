@@ -55,7 +55,8 @@
  #toolbar .stagebar .stage-btn{align-items:center;padding:4px 9px;font-size:13px}
  #toolbar .stage-btn .full,#toolbar .stage-btn small{display:none}
  #toolbar .stage-btn .short{display:block}
- .stage-badge{left:14px;max-width:calc(100% - 90px)}
+ .stage-badge{left:14px;max-width:calc(100% - 28px);display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+ .stage-badge b{margin:0}
  #toolbar #toolGroup #bExplode svg{display:none}
  #toolbar #toolGroup .tb,#toolbar #toolGroup #beamSwitch{padding-left:8px;padding-right:8px}
  #card .stage-badge.scaled #badgeScale{display:flex;align-items:center;gap:6px;background:none;padding:3px 0;margin:0;font-size:12px}
@@ -74,7 +75,10 @@
 #toolbar #rowExplore #bOuterVessel .lbl{white-space:nowrap}
 #card #gSelected{top:var(--tools-bottom,74px)}
 @media(max-width:1320px){#card #gSelected{top:calc(var(--tools-bottom,74px) + 28px)}}
-@media(max-width:660px){#card #gSelected{top:calc(var(--tools-bottom,74px) + 54px)}}
+@media(max-width:660px){#card #gSelected{top:calc(var(--tools-bottom,74px) + 30px)}
+ #card #isobar #gPieces{min-width:0}
+ #card #isobar #gPieces button{min-width:30px;padding-left:4px;padding-right:4px}
+ #card #isobar button{padding-left:7px;padding-right:7px}}
 @media(max-width:420px){
  #toolbar #rowExplore #bOuterVessel{padding-inline:5px;gap:4px}
  #toolbar #rowExplore:has(#bOuterVessel:not([hidden])) #bCut .lbl{display:none}

@@ -12,7 +12,7 @@ if (!ids.length) {
 }
 const rect = b.getBoundingClientRect();
 ok(b.contains(document.elementFromPoint(rect.left + rect.width/2, rect.top + rect.height/2)), 'vessel control is reachable');
-const meshes = id => A.piecesOf.get(id).flatMap(pc => pc.children.filter(m => m.isMesh));
+const meshes = id => A.piecesOf.get(id).flatMap(pc => pc.userData.meshes);
 const drawn = id => meshes(id).some(m => m.visible);
 const hidden = () => ids.every(id => !drawn(id));
 const others = [...A.piecesOf.keys()].filter(id => !ids.includes(id) && drawn(id));
@@ -32,7 +32,7 @@ for (const mode of ['cut', 'explode', 'full']) {
   A.setMode(mode); await settle();
   ok(hidden(), mode + ' preserves hidden vessel parts');
 }
-const other = others.find(id => id !== 'plasma');
+const other = others.find(id => id !== 'beams');
 if (other) {
   A.inspect(other); A.setGhost(true); await settle();
   ok(hidden(), 'ghost context excludes the hidden vessel');

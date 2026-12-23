@@ -2,7 +2,7 @@
 await settle();
 const D = A.docs, pieces = (id) => A.piecesOf.get(id), meshesOf = (id) => pieces(id).flatMap((pc) => pc.userData.meshes);
 const drawn = () => A.solids.filter((m) => m.visible), $ = (id) => document.getElementById(id);
-const boxOf = (list) => { const b = A.boxOfPart(list), s = b.max.clone().sub(b.min); return [s.x, s.y, s.z]; };
+const height = (id) => { const b = pieces(id)[0].userData.restBox; return b.max.z - b.min.z; };
 
 // Counts from the public port tables.
 ok(new Set(pieces('foa').map((p) => p.userData.label)).size === 48 && pieces('beams').length === 48, '48 final optics assemblies and 48 quads of light');
@@ -31,7 +31,7 @@ document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true })
 ok(A.state.stage === A.stageOrder[0], 'S goes on to the next scale and round again');
 
 // The target at both scales: the same height, once in metres and once in millimetres.
-const tall = boxOf('hohlraum')[2], speck = boxOf('target')[2];
+const tall = height('hohlraum'), speck = height('target');
 ok(Math.abs(speck * 1000 / tall - 1) < 0.02, `the speck in the chamber is 1/1000 of the target view (${(speck * 1000).toFixed(2)} mm, ${tall.toFixed(2)} mm)`);
 
 // A part of another scale brings its scale along.
