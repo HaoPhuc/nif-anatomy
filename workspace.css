@@ -767,7 +767,6 @@
   .plan-part .plan-hit { fill: none; stroke: transparent; stroke-width: 5; pointer-events: stroke; }
   .plan-part[data-part=table] { fill: none; stroke-dasharray: 2 1; opacity: .6; }
   .plan-part[data-part=tf] { color: #d7a578; }
-  .plan-part[data-part=plasma] { color: #c3a2f0; fill: none; stroke-dasharray: 1 1.5; }
   .plan-part[data-part=hose] { fill: none; stroke-width: 1.4; }
   .plan-part.hot, .plan-part:focus-visible { color: var(--sel) !important; stroke-width: 1.5; opacity: 1; }
   .plan-part.selected { color: var(--sel) !important; stroke-width: 1.7; fill-opacity: .8; opacity: 1; }
@@ -803,7 +802,6 @@
   .holo .machine-head::after { content: ''; position: absolute; right: 0; top: -3px; width: 30px; height: 5px; background: repeating-linear-gradient(90deg,#5fd4f5 0 1px,transparent 1px 6px); }
   .holo .machine-figure, .holo .machine-plan { border-radius: 0; border-color: #29485f; background: #0a1d33; }
   .holo .plan-part { color: #8ec8eb; fill: #0a1d33; }
-  .holo .plan-part[data-part=plasma] { color: #c3a2f0; fill: none; }
   .holo .machine-figure .value { color: #dcecf8; }
   @media (pointer: coarse) {
     .machine-plan svg { pointer-events: none; }
@@ -1577,7 +1575,7 @@
   #inspPanel:not([data-tab="machine"]) > :is(#treePanel, #keyFigs) { display: none; }
   #inspPanel[data-tab="machine"] #inspBody > h2 { margin: 2px 0 3px; font-size: 22px; font-weight: 750; font-stretch: 100%; letter-spacing: 0.01em; line-height: 1.1; }
   .doc .machine-sub { margin: 0 0 9px; font-size: 12.5px; color: var(--muted); }
-  .winding, .figure-mark { display: none; }
+  .chamber-art, .figure-mark { display: none; }
   .machine-sub .maker::before { content: " · "; }
   #inspPanel .machine-intro { margin: 0 0 9px; font-size: 12.5px; line-height: 1.5; color: color-mix(in srgb, var(--ink) 66%, var(--muted)); }
   #inspPanel #inspBody > .study-links { gap: 0; margin: 0; padding: 0 0 13px; border-bottom: 1px solid var(--edge); font-size: 12.5px; }
@@ -1846,7 +1844,7 @@
   --hi-tint: #4b3322;
   --lit-bg: #382c23;
 }
-.greyscale .top .brand .coil-mark { color: var(--ink); }
+.greyscale .top .brand .brand-mark { color: var(--ink); }
 .greyscale .top .ts-tabs > button[aria-current=page],
 .greyscale #inspPanel .tabs button[aria-selected=true] { border-color: var(--primary); }
 .greyscale #inspPanel .tabs button[aria-selected=true] svg,
@@ -1877,7 +1875,7 @@
   .top .brand { border-right: 1px solid var(--edge); padding-right: 30px; }
 }
 .top .brand { gap: 9px; }
-.top .brand .coil-mark { width: 38px; height: 34px; flex: none; color: var(--hi); }
+.top .brand .brand-mark { width: 38px; height: 34px; flex: none; color: var(--hi); }
 .top .brand h1 { font-size: 23px; font-weight: 720; text-transform: none; letter-spacing: -.055em; }
 .top .ts-tabs { gap: 10px; }
 .top .ts-tabs > :is(button,a) {
@@ -2122,7 +2120,7 @@ body.hand-mode #gSelected { display: none; }
 @media (max-width:640px) {
   .view { height: clamp(400px,57svh,570px); }
   .top .brand { gap: 6px; padding: 0; }
-  .top .brand .coil-mark { width: 31px; }
+  .top .brand .brand-mark { width: 31px; }
   .top .ts-util #bHand, .top .ts-util #bSettings { display: none; }
   #toolbar #rowExplore:not([hidden]) { padding: 3px; }
   #toolbar #rowExplore .ts-c { gap: 0; }
@@ -2322,15 +2320,11 @@ body.hand-mode #gSelected { display: none; }
 .workbench .machine-sub .maker::before { content: none; }
 .workbench #inspPanel .overview-info summary, .workbench #inspPanel .viewport-link { font-weight: 560; }
 .workbench #inspPanel .machine-intro { color: var(--ink); }
-.workbench .winding {
+.workbench .chamber-art {
   display: block; position: absolute; z-index: -1; pointer-events: none;
   right: 3%; top: 5px; width: min(43%,186px); height: 100px;
   transform: rotate(-15deg); fill: none; stroke: var(--art-line); stroke-width: .7;
 }
-.winding ellipse { opacity: .46; }
-.winding .rib { opacity: .31; }
-.winding .coil { stroke: var(--art-accent); stroke-width: 1.65; }
-.winding .guide { stroke-dasharray: 3 3; opacity: .55; }
 .workbench #inspPanel { border-left-color: var(--surface-edge); }
 .workbench #inspPanel .tabs button[aria-selected=true] { border-bottom-color: var(--hi); }
 .workbench #inspPanel .tabs button[aria-selected=true] svg { color: var(--hi); }
@@ -2352,24 +2346,24 @@ body.hand-mode #gSelected { display: none; }
 }
 .workbench #kfRow :nth-child(even) > .figure-mark { left: 12px; }
 @media (max-width:960px), (max-height:760px) {
-  .workbench .winding { height: 80px; width: min(39%,150px); top: 4px; }
+  .workbench .chamber-art { height: 80px; width: min(39%,150px); top: 4px; }
 }
 @media (max-width:380px), (min-width:961px) and (max-width:1340px) {
   .workbench #inspPanel[data-tab=machine] #inspBody > h2 { font-size: 23px; }
-  .workbench .winding { width: 39%; right: 2%; }
+  .workbench .chamber-art { width: 39%; right: 2%; }
   .workbench #kfRow .machine-figure .value { font-size: 15px; }
 }
 @media (max-width:350px) {
   .workbench .figure-mark { display: none; }
   .workbench #kfRow .machine-figure { padding-left: 0; }
   .workbench #kfRow .machine-figure:nth-child(even) { padding-left: 12px; }
-  .workbench .winding { width: 33%; }
+  .workbench .chamber-art { width: 33%; }
 }
 [data-theme=lab] .app > .top {
   background: linear-gradient(108deg, rgba(22, 62, 72, 0.14), rgba(13, 16, 21, 0.98) 46%, rgba(44, 30, 56, 0.14)), #0d1015;
   border-color: rgba(255, 255, 255, 0.09);
 }
-[data-theme=lab] .top .brand .coil-mark { filter: drop-shadow(0 1px 4px rgba(224, 145, 90, 0.35)); }
+[data-theme=lab] .top .brand .brand-mark { filter: drop-shadow(0 1px 4px rgba(224, 145, 90, 0.35)); }
 [data-theme=lab] .top .ts-util #bLook {
   background: #171c25;
   border-color: rgba(255, 255, 255, 0.14);
@@ -2397,10 +2391,8 @@ body.hand-mode #gSelected { display: none; }
 [data-theme=lab] #inspPanel[data-tab=machine] .machine-sub { color: #d6dde8; }
 [data-theme=lab] .machine-sub .maker { color: #9aa5b6; }
 [data-theme=lab] #inspPanel :is(.overview-info summary, .viewport-link) { color: #f0ad78; }
-[data-theme=lab] .winding { transform: rotate(12deg); }
-[data-theme=lab] .winding { filter: drop-shadow(0 0 4px rgba(130, 200, 210, 0.25)); }
-[data-theme=lab] .winding .coil { stroke-width: 1.65; }
-[data-theme=lab] .winding .rib { opacity: .34; }
+[data-theme=lab] .chamber-art { transform: rotate(12deg); }
+[data-theme=lab] .chamber-art { filter: drop-shadow(0 0 4px rgba(130, 200, 210, 0.25)); }
 [data-theme=lab] #inspPanel .rec-head {
   margin: 10px 0 16px; padding: 14px 10px; border-radius: 12px;
   background: linear-gradient(125deg, #181e28, #12161f);
@@ -2508,12 +2500,11 @@ body.hand-mode #gSelected { display: none; }
   [data-theme=lab] #kfRow .machine-figure { padding-left: 12px; }
 }
 :is(.greyscale, .blueprint) #inspPanel[data-tab=machine] > #inspBody { position: relative; isolation: isolate; }
-:is(.greyscale, .blueprint) .winding {
+:is(.greyscale, .blueprint) .chamber-art {
   display: block; position: absolute; z-index: -1; pointer-events: none;
   right: 3%; top: 5px; width: min(43%, 186px); height: 100px;
   transform: rotate(12deg); fill: none; stroke: var(--art-line); stroke-width: .7;
 }
-:is(.greyscale, .blueprint) .winding .coil { stroke: var(--art-accent); stroke-width: 1.6; }
 :is(.greyscale, .blueprint) .machine-sub .maker { display: block; }
 :is(.greyscale, .blueprint) .machine-sub .maker::before { content: none; }
 :is(.greyscale, .blueprint) #tree .tg .tg-head { background: none; padding: 0; gap: 9px; }
@@ -2557,7 +2548,7 @@ body.hand-mode #gSelected { display: none; }
 }
 :is(.greyscale, .blueprint) #kfRow .machine-figure:is(:first-child, :last-child) .figure-mark { stroke: var(--mark-b); }
 @media (max-width: 960px), (max-height: 760px) {
-  :is(.greyscale, .blueprint) .winding { height: 80px; width: min(39%, 150px); top: 4px; }
+  :is(.greyscale, .blueprint) .chamber-art { height: 80px; width: min(39%, 150px); top: 4px; }
 }
 @media (min-width: 961px) and (max-height: 760px) {
   :is(.greyscale, .blueprint) #tree .ti { padding-block: 4px; min-height: 54px; }
@@ -2613,10 +2604,10 @@ body.hand-mode #gSelected { display: none; }
 .blueprint #keyFigs .kf-title { color: #bfe6ff; text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; }
 .blueprint #kfRow .machine-figure :is(.figure-label, .figure-detail) { color: #9fc4e8; }
 .blueprint .insp-foot { background: #0c2645; }
-.top .brand .coil-mark .cm-vessel { stroke: var(--ink); }
-.top .brand .coil-mark .cm-coil { stroke: currentColor; }
-.greyscale .top .brand .coil-mark { color: var(--primary); }
-.blueprint .top .brand .coil-mark { color: #8fd3ff; }
+.top .brand .brand-mark .bm-shell { stroke: var(--ink); }
+.top .brand .brand-mark .bm-beam { stroke: currentColor; }
+.greyscale .top .brand .brand-mark { color: var(--primary); }
+.blueprint .top .brand .brand-mark { color: #8fd3ff; }
 :root.greyscale {
   --stage-top: #ede8de; --stage-bot: #ded8cb; --stage-glow: #fffcf4; --paper-grid: rgb(85 72 56 / .25);
 }
