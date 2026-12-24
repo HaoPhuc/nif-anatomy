@@ -79,6 +79,14 @@
           <label class="slide" id="spreadWrap" hidden title="Spacing in the exploded diagram ([ and ])"><span class="sl-head">Spread <output id="oSpread">1.0×</output></span><input type="range" id="sSpread" min="0.4" max="2.5" step="0.05" value="1" aria-label="Explode distance"></label>
         </div><small>Diagram</small></div>
       </div>
+      <div class="ts-page isobar" data-tab="part" id="rowPart" hidden role="group" aria-label="The part inspected">
+        <div class="ts-g"><div class="ts-c" id="gPiece"></div><small>Piece</small></div>
+        <div class="ts-g"><div class="ts-c" id="gApart"></div><small>Take apart</small></div>
+        <div class="ts-g"><div class="ts-c" id="gShow"></div><small>Show</small></div>
+        <div class="ts-g"><div class="ts-c" id="gShare"></div><small>Share</small></div>
+        <div class="ts-g end"><div class="ts-c" id="gLeave"></div><small>Leave</small></div>
+      </div>
+      <button type="button" id="toRecord">Part record ↓</button>
     </div>
     <div class="viewbar" id="viewbar">
       <div class="navcluster" id="navCluster" role="group" aria-label="View">
@@ -119,20 +127,49 @@
     <div class="stage-badge" id="stageBadge"><b id="badgeName"></b><span id="badgeNote"></span><div class="scale" id="badgeScale" aria-hidden="true"><i></i><span></span></div></div>
     <button type="button" class="target-call" id="targetCall" hidden title="Open the target view, drawn 1000 times larger"><b>Target: 11 mm tall</b><span>Open the target view</span></button>
     <svg class="triad" id="triad" viewBox="-42 -42 84 84" aria-label="Orientation. Click an axis to look along it." role="group"></svg>
+      <div class="loupe" id="loupe" aria-hidden="true" hidden><span></span><canvas></canvas></div>
       <div id="notice" hidden></div>
-      <div id="isobar" hidden>
-        <div class="isorow">
-        <strong id="isoName"></strong>
-        <span class="grp" id="gPieces"><button id="bPrev" aria-label="Previous piece" title="Previous piece (,)">‹</button><button id="bAll" title="Every piece">All</button><button id="bNext" aria-label="Next piece" title="Next piece (.)">›</button></span>
-        <button id="bApart" aria-pressed="false" title="Take apart (T)">Take apart</button>
-        <label id="apartWrap" hidden>Spread <input id="sApart" type="range" min="0.4" max="2.5" step="0.1" value="1"></label>
-        <span class="grp" id="gSteps" hidden><button id="bStepPrev" aria-label="Previous step">‹</button><span id="stepLbl" class="num">All</span><button id="bStepNext" aria-label="Next step">›</button></span>
-        <button id="bGhost" aria-pressed="true" title="Ghost of the rest (G)">Ghost</button>
-        <button id="bSheets" aria-pressed="true" title="Show kept and preview sheets">Sheets</button>
-        <button id="bDone" title="Back to the assembly">Done</button>
+    <div class="isobar" id="isobar" hidden>
+      <button type="button" id="bBack" hidden title="Back to the part you came from (Backspace)"></button>
+      <span class="lbl" id="isoLabel"></span>
+      <span class="step" id="pieceStep" role="group" aria-label="Which piece">
+        <button type="button" id="bPrev" title="Previous piece (,)" aria-label="Previous piece">‹</button>
+        <button type="button" id="bAll" title="Every piece, or pick one with the arrows">All</button>
+        <button type="button" id="bNext" title="Next piece (.)" aria-label="Next piece">›</button>
+      </span>
+      <button type="button" id="bApart" class="toggle" aria-pressed="false" title="Take the part apart into its sub-parts (T)">Take apart<span class="ind" aria-hidden="true"></span></button>
+      <label class="slide" id="apartWrap" hidden title="How far the sub-parts move apart ([ and ])">Spread <input type="range" id="sApart" min="0.4" max="2.5" step="0.05" value="1" aria-label="Take-apart distance"><output id="oApart">1.0×</output></label>
+      <span class="step" id="stepStep" role="group" aria-label="Steps in the order it comes apart" hidden>
+        <button type="button" id="bStepPrev" title="Previous step" aria-label="Previous step">‹</button>
+        <button type="button" id="bSteps" title="Step through the exploded diagram">All</button>
+        <button type="button" id="bStepNext" title="Next step" aria-label="Next step">›</button>
+      </span>
+      <button type="button" id="bTurn" hidden title="The parts come apart toward you, so they hide one another: turn the view to see them side by side">Turn to see</button>
+      <button type="button" id="bGhost" class="toggle" aria-pressed="true" title="The rest of the view as a see-through ghost (G)">Ghost<span class="ind" aria-hidden="true"></span></button>
+      <button type="button" id="bSheets" class="toggle" aria-pressed="true" title="The sub-parts' sheets beside the part">Sheets<span class="ind" aria-hidden="true"></span></button>
+      <button type="button" id="bLink" class="icon" title="Copy a link to this part, piece, its sheets and the view" aria-label="Copy link"><svg viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg><span class="say">Copy link</span></button>
+      <button type="button" id="bMore" class="icon" hidden aria-expanded="false" aria-controls="isoMore" title="Take apart, Ghost, Sheets and the link" aria-label="More for this part"><svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/></svg></button>
+      <div class="isomore" id="isoMore" role="group" aria-label="More for this part" hidden></div>
+      <button type="button" class="done" id="bDone" title="Back to the assembly (Esc)">Done</button>
+      <div class="stepcap" id="stepCap" hidden></div>
+    </div>
+    <div class="hud" id="hud" hidden>
+      <section class="sheets" id="sheets" aria-label="Sheets">
+        <div class="sheets-head" id="sheetsHead" hidden>
+          <span class="eyebrow">Sheets <b id="nSheets">0</b></span>
+          <span class="dockstep" id="dockStep" hidden>
+            <button type="button" id="bCardPrev" aria-label="Previous card">‹</button>
+            <span id="cardLabel"></span>
+            <button type="button" id="bCardNext" aria-label="Next card">›</button>
+          </span>
+          <button type="button" id="bTidy" hidden title="Put the floating sheets back in the column (L)">Tidy</button>
+          <button type="button" id="bFoldAll" title="Fold every card to its top bar">Fold all</button>
+          <button type="button" id="bCloseAll" title="Close every kept sheet">Close all</button>
+          <button type="button" id="bSheetUp" class="icon" hidden aria-expanded="false" aria-controls="sheetBody" title="Pull the sheet up to read it" aria-label="Pull the sheet up"><svg viewBox="0 0 16 16"><path d="M3.5 10l4.5-4.5 4.5 4.5"/></svg></button>
         </div>
-        <p id="stepCap" class="cap" hidden></p>
-      </div>
+        <div class="sheets-body" id="sheetBody"><div class="sheets-list" id="sheetList"></div></div>
+      </section>
+    </div>
       <div id="tip" class="tip" hidden></div>
       <p id="viewDesc" class="sr-only"></p>
 </figure>
@@ -244,7 +281,7 @@ function showDialog(sources){
  ['Choose a component','Press / to search all four views. Select to read the record. Double-click, press I or use the arrow in the list to inspect. On a phone scroll down to the record and tap Diagram to return.'],
  ['Separate the parts','E toggles the exploded view. In inspection use comma and period to cycle pieces and G for the ghost. Press T for a breakdown where available. Use [ and ] to adjust spread.'],
  ['Inside a final optics assembly','Inspect the final optics assemblies and press T. One assembly opens and its optics separate along the beam, in the order the light meets them.'],
- ['Sheets and links','Hover to preview. Select a sub-part to keep its sheet. Use × to close it. Esc goes back one level. Copy link saves the current view. Local links require the same files.']
+ ['Sheets and links','Hover to preview. Select a sub-part to keep its sheet beside the part. Drag a sheet by its bar, or resize it at the corner. Press Z to zoom to a sub-part and L to tidy. On a phone the sheets sit in a drawer at the bottom, and More holds the other controls. Hold a finger still for a magnifier. Use × to close a sheet. Esc goes back one level. Copy link saves the current view. Local links require the same files.']
  ])body.append(el('h3','',title),el('p','',desc));
  }
  $('dialog').showModal();$('dialog').scrollTop=0;
@@ -848,12 +885,13 @@ const setTo = (dst, src) => { dst.az = src.az; dst.el = src.el; dst.zoom = src.z
 // The room the bars leave: the inspect bar covers the top of the view while a part is inspected.
 const phone = matchMedia('(max-width: 660px)');
 function insets() {
- const bar=$('isobar'), top=bar.hidden?$('rowExplore'):$('toolbar');
+ const top=iso.part?($('isobar').offsetHeight?$('isobar'):$('toolbar')):$('rowExplore'),dock=iso.part&&iso.pins.length&&!$('hud').hidden;
  const stageBox=stage.getBoundingClientRect();
  // On a narrow screen the badge sits under the tools and takes room from the drawing too.
  const badge=$('stageBadge').getBoundingClientRect(),under=badge.height&&badge.top<stageBox.top+stageBox.height/2?badge.bottom:0;
- return {l:0,r:0,t:Math.max(0,top.getBoundingClientRect().bottom-stageBox.top,under-stageBox.top)+6,
- b:bar.hidden?Math.max(0,stageBox.bottom-$('navCluster').getBoundingClientRect().top)+6:($('statbar').offsetHeight+24)};
+ return {l:0,r:dock&&!narrow()?Math.min(W*.45,$('sheets').offsetWidth+24):0,t:Math.max(0,top.getBoundingClientRect().bottom-stageBox.top,under-stageBox.top)+6,
+ b:!iso.part?Math.max(0,stageBox.bottom-$('navCluster').getBoundingClientRect().top)+6:
+  dock&&narrow()?Math.min($('sheets').offsetHeight,H*.30)+10:narrow()?14:$('statbar').offsetHeight+24};
 }
 function shownMesh(m){
  const pc=m.userData.piece,mode=m.userData.mode,id=m.userData.part;
@@ -868,11 +906,11 @@ function shownMesh(m){
 }
 // Project the actual mesh vertices and instance bounds. A rotated world box
 // would waste almost half the available space for a round machine.
-function bounds(list,at=goal){
+function bounds(list,at=goal,sub=null){
  const {right,up,dir}=basis(at.az,at.el), out=new THREE.Box3(),q=new V3(),v=new V3(),matrix=new THREE.Matrix4();
  const point=(p)=>out.expandByPoint(q.set(p.dot(right),p.dot(up),p.dot(dir)));
  for(const pc of list)for(const m of pc.userData.meshes){
-   if(!shownMesh(m))continue;
+   if(!shownMesh(m)||sub&&m.userData.sub!==sub)continue;
    const o=pieceGoal(pc).addScaledVector(m.userData.ex,iso.apartSpread*subOff(pc,m.userData.sub));
    matrix.copy(pc.parent.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z));
    if(m.isInstancedMesh){
@@ -885,13 +923,13 @@ function bounds(list,at=goal){
  }
  return out;
 }
-function frameParts(list,pad){
- const {right,up,dir}=basis(goal.az,goal.el),b=bounds(list),ins=insets();
+function frameParts(list,pad,sub=null){
+ const {right,up,dir}=basis(goal.az,goal.el),b=bounds(list,goal,sub),ins=insets();
  const size=b.getSize(new V3()),c=b.getCenter(new V3());
  if(b.isEmpty())return;
- goal.zoom=clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-4,40),size.y/Math.max(H-ins.t-ins.b,40))*H),ZMIN,zoomMax());
+ goal.zoom=clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-ins.r-4,40),size.y/Math.max(H-ins.t-ins.b,40))*H),ZMIN,zoomMax());
  const scale=H*goal.zoom/(2*fit.half);
- goal.target.copy(right).multiplyScalar(c.x).addScaledVector(up,c.y+(ins.t-ins.b)/(2*scale)).addScaledVector(dir,c.z);
+ goal.target.copy(right).multiplyScalar(c.x+ins.r/(2*scale)).addScaledVector(up,c.y+(ins.t-ins.b)/(2*scale)).addScaledVector(dir,c.z);
 }
 function projectedRect(id){
  const list=iso.focus?.userData.part===id?[iso.focus]:piecesOf.get(id);
@@ -901,6 +939,7 @@ function projectedRect(id){
 }
 function axes(){
  const {right,up}=basis(view.az,view.el);
+ if(iso.apart)$('bTurn').hidden=!turnOffered();
  $('triad').innerHTML=[['x',right.x,-up.x,'#ce402e','right','left'],['y',right.y,-up.y,'#20866e','back','front'],['z',right.z,-up.z,'#295fbc','top','bottom']].map(([l,x,y,c,pos,neg])=>
   `<g stroke="${c}"><circle data-view="${neg}" fill="none" cx="${-27*x}" cy="${-27*y}" r="4"/><path d="M0 0L${27*x} ${27*y}" stroke-width="2"/><g data-view="${pos}" transform="translate(${27*x} ${27*y})"><circle r="8" fill="${c}"/><text stroke="none" text-anchor="middle" fill="#fff" y="3">${l}</text></g></g>`).join('');
  const [lbl,width]=scaleBar(65);
@@ -1142,19 +1181,20 @@ function setExplode(on,frame=true) {ov.dirty = true;
 }
 function setSpread(v) {
   v = clamp(+v, 0.4, 2.5);
-  if (iso.apart) { iso.apartSpread = v; $('sApart').value = v; frameIsolated(0.4); }
+  if (iso.apart) { iso.apartSpread = v; $('sApart').value = v; $('oApart').textContent = `${v.toFixed(1)}×`; frameIsolated(0.4); }
   else { state.spread = v; $('sSpread').value = v; $('oSpread').textContent = `${v.toFixed(1)}×`; if (homed && !iso.part) {frameParts(homePieces(),1.08);startGlide(.5)} }
   dirty = true;
 }
 function frameIsolated(dur = 0, delay = 0) {
   if (!iso.part) return;
   const list = iso.focus ? [iso.focus] : piecesOf.get(iso.part);
-  frameParts(list,iso.focus?1.19:1.12);
+  frameParts(list,iso.focus?1.19:1.12,hud.zoom);
   startGlide(dur, delay);
 }
 // Going in mirrors coming back: the rest turns to a ghost, then the part lifts out while the camera glides to it.
 function inspect(id, focus = null, o = {}) {
   if (!partById.has(id)) return;
+  hud.zoom=null;
   if(!piecesOf.get(id).includes(focus))focus=null;
   if (stageOf(id) !== state.stage || pending) {
     const past = iso.part && !o.back ? [...iso.history, { part: iso.part, focus: iso.focus }].slice(-20) : iso.history;
@@ -1177,6 +1217,7 @@ function inspect(id, focus = null, o = {}) {
 }
 function endInspect() {
   if (!iso.part) return;
+  hud.zoom=null;
   keptBy.set(iso.part, iso.pins);
   const was = iso.part;state.selPiece=iso.focus;
   Object.assign(iso, { part: null, focus: null, apart: false, step: null, pins: [], hot: null, history: [] });
@@ -1188,6 +1229,7 @@ function endInspect() {
 }
 function setFocus(pc) {
   if (!iso.part) return;
+  hud.zoom=null;
   iso.focus = pc; iso.step = null;
   if (!pc) iso.apart = false;
   refreshPieces(); refreshLit(); renderIsobar(); renderRecord();
@@ -1218,6 +1260,7 @@ function setApart(on) {
     iso.focus = piecesOf.get(iso.part).reduce((a, pc) => (pc.userData.restBox.getCenter(new V3()).dot(dir) > a.userData.restBox.getCenter(new V3()).dot(dir) ? pc : a));
     refreshPieces();
   }
+  hud.zoom=null;
   iso.apart = !!on; iso.step = null;
   if (on) faceSideways(iso.focus);
   refreshLit(); renderIsobar(); renderRecord();
@@ -1231,33 +1274,143 @@ function setStep(n) {
   const N = stepsOf(iso.part).length;
   if (!iso.apart || !N) return;
   iso.step = n == null ? null : clamp(Math.round(n), 1, N);
+  hud.zoom=null;
   renderIsobar(); frameIsolated(0.6); dirty = true;
   announce(iso.step ? `Step ${iso.step} of ${N}: ${stepsOf(iso.part)[iso.step - 1].say}` : 'Every sub-part off');
 }
 const stepBy = (d) => { const N = stepsOf(iso.part).length, s = iso.step ?? 0; setStep(((s + d + N + 1) % (N + 1)) || null); };
 function setGhost(on) { iso.context = !!on; $('bGhost').setAttribute('aria-pressed', String(iso.context)); refreshPieces(); }
-function keep(sub) {
-  if(record.classList.contains('no-sheets'))$('bSheets').click();
-  if (!iso.part || iso.pins.includes(sub)) { revealSheet(sub); return; } // a click never closes a sheet
-  if (!iso.focus && onlyInside(iso.part, sub)) setApart(true); // drawn only inside an opened piece
-  iso.pins = [...iso.pins, sub];
-  refreshLit(); renderRecord(); revealSheet(sub);
-  announce(`${sub}: sheet kept, ${iso.pins.length} kept`);
+// The same controls move between the two-row toolbar and compact menu.
+const narrow=()=>innerWidth<=960||stage.clientWidth<660;
+const hud={zoom:null,folded:new Set(),floats:new Map(),expanded:false,current:0};
+function more(on){
+ $('isoMore').hidden=!on;$('bMore').setAttribute('aria-expanded',on);
 }
-function unkeep(sub) { iso.pins = iso.pins.filter((s) => s !== sub); if (iso.hot === sub) iso.hot = null; refreshLit(); renderRecord(); announce(`${sub}: sheet closed`); }
-function revealSheet(sub) {
-  const c = [...document.querySelectorAll('#record > .sheet')].find((e) => e.dataset.sub === sub), panel = $('inspBody');
-  if (c) {
-    c.tabIndex=-1;c.focus({preventScroll:true});
-    const pr = panel.getBoundingClientRect(), cr = c.getBoundingClientRect();
-    const top = pr.top + [...panel.querySelectorAll('.handle, .rhead')].reduce((h, e) => h + (e.offsetParent ? e.offsetHeight : 0), 0) + 8;
-    if (cr.top < top || cr.bottom > pr.bottom) panel.scrollTop += cr.top - top; // its header first, below the title
+function initInspection(){
+ $('bMore').onclick=()=>more($('isoMore').hidden);
+ $('bLink').onclick=()=>$('bLinkHere').click();
+ $('bBack').onclick=()=>{const h=iso.history.pop();if(h)inspect(h.part,h.focus,{back:true})};
+ $('bSteps').onclick=()=>setStep(iso.step?null:1);
+ $('bTurn').onclick=()=>{if(iso.focus)faceSideways(iso.focus);renderIsobar();frameIsolated(.6)};
+ $('toRecord').onclick=()=>{showPane('part');$('inspPanel').scrollIntoView()};
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#isobar'))more(false)});
+ $('bSheets').onclick=()=>{
+   const hidden=record.classList.toggle('no-sheets');
+   $('bSheets').setAttribute('aria-pressed',!hidden);
+   renderSheets();frameIsolated(.4);
+ };
+ $('bTidy').onclick=()=>{hud.floats.clear();renderSheets();frameIsolated(.4)};
+ $('bCloseAll').onclick=()=>{iso.pins=[];iso.hot=null;hud.zoom=null;refreshLit();renderRecord();frameIsolated(.4)};
+ $('bFoldAll').onclick=()=>{
+   const fold=iso.pins.some(s=>!hud.folded.has(s));
+   for(const s of iso.pins)fold?hud.folded.add(s):hud.folded.delete(s);
+   renderSheets();
+ };
+ $('bSheetUp').onclick=()=>expandSheet(!hud.expanded);
+ for(const [id,d] of [['bCardPrev',-1],['bCardNext',1]])$(id).onclick=()=>{
+   hud.current=(hud.current+d+iso.pins.length)%iso.pins.length;renderSheets();
+ };
+ $('sheetList').onscroll=()=>{ov.dirty=true};
+}
+function expandSheet(on){
+ // Reading the expanded sheet overlays the model. Preserve the user's zoom.
+ hud.expanded=on;renderSheets();
+}
+function renderSheets(){
+ const pins=iso.pins,dock=narrow(),visible=!!iso.part&&!record.classList.contains('no-sheets');
+ if(!pins.length)hud.expanded=false;
+ const open=dock&&visible&&!!pins.length;
+ $('card').classList.toggle('docked',open);
+ $('card').classList.toggle('sheet-up',open&&hud.expanded);
+ $('sheets').classList.toggle('dock',dock);
+ $('sheets').classList.toggle('up',hud.expanded);
+ $('hud').hidden=!visible;
+ $('sheetsHead').hidden=!pins.length;
+ $('sheetList').replaceChildren();$('preview')?.remove();
+ $('hud').querySelectorAll('.float').forEach(e=>e.remove());
+ $('nSheets').textContent=pins.length;
+ $('bFoldAll').hidden=dock;
+ $('bFoldAll').textContent=pins.every(s=>hud.folded.has(s))?'Unfold all':'Fold all';
+ $('bTidy').hidden=dock||!pins.some(s=>hud.floats.has(s));
+ $('bSheetUp').hidden=!dock;$('bSheetUp').setAttribute('aria-expanded',hud.expanded);
+ $('dockStep').hidden=!dock;
+ hud.current=clamp(hud.current,0,Math.max(0,pins.length-1));
+ $('cardLabel').textContent='Kept '+(hud.current+1)+' of '+pins.length;
+ for(const id of ['bCardPrev','bCardNext'])$(id).hidden=pins.length<2;
+ const preview=el('div');preview.id='preview';$('sheetBody').prepend(preview);
+ for(const [i,sub] of pins.entries()){
+   if(dock&&i!==hud.current)continue;
+   const card=sheetCard(sub),float=!dock&&hud.floats.get(sub);
+   if(float)floatCard(card,float);else $('sheetList').append(card);
+ }
+ hideOverlay();ov.dirty=true;
+}
+function floatCard(card,pos){
+ if(!card.classList.contains('float')){$('hud').append(card);card.classList.add('float')}
+ card.style.width=clamp(pos.width,220,stage.clientWidth-24)+'px';
+ card.style.left=clamp(pos.x,6,stage.clientWidth-card.offsetWidth-6)+'px';
+ card.style.top=clamp(pos.y,6,stage.clientHeight-70)+'px';
+ card.style.maxHeight=(stage.clientHeight-card.offsetTop-8)+'px';
+ $('bTidy').hidden=false;ov.dirty=true;
+}
+function dragCard(card,handle,sizing=false){
+ handle.onpointerdown=e=>{
+  if(e.target.closest('button')||e.button!==0||narrow())return;
+  const r=card.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const move=ev=>{
+    const dx=ev.clientX-e.clientX,dy=ev.clientY-e.clientY;
+    if(Math.hypot(dx,dy)<3)return;
+    const pos={x:r.left-s.left+(sizing?0:dx),y:r.top-s.top+(sizing?0:dy),width:r.width+(sizing?dx:0)};
+    hud.floats.set(card.dataset.sub,pos);floatCard(card,pos);
+  };
+  function stop(){
+    window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop);
   }
-  ov.dirty = true;
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);
+ };
+}
+function keep(sub){
+ if(!iso.part||!subsOf(iso.part).has(sub))return;
+ if(record.classList.contains('no-sheets'))$('bSheets').click();
+ if(!iso.focus&&onlyInside(iso.part,sub))setApart(true); // drawn only inside an opened piece
+ const first=!iso.pins.length;
+ if(!iso.pins.includes(sub))iso.pins=[...iso.pins,sub];
+ hud.folded.delete(sub);hud.current=iso.pins.indexOf(sub);
+ refreshLit();renderRecord();revealSheet(sub);
+ if(first||narrow())frameIsolated(.4);
+ announce(sub+' · '+iso.pins.length+' kept');
+}
+function unkeep(sub){
+ iso.pins=iso.pins.filter(s=>s!==sub);
+ if(iso.hot===sub)iso.hot=null;
+ if(hud.zoom===sub)hud.zoom=null;
+ hud.floats.delete(sub);hud.folded.delete(sub);
+ refreshLit();renderRecord();frameIsolated(.4);announce(sub+' closed');
+}
+function revealSheet(sub){
+ const c=[...$('hud').querySelectorAll('.sheet')].find(e=>e.dataset.sub===sub);
+ if(c){c.tabIndex=-1;c.focus({preventScroll:true});if(!narrow()&&!c.classList.contains('float'))c.scrollIntoView({block:'nearest'})}
+ ov.dirty=true;
+}
+function showMe(sub){
+ if(sub&&!subsOf(iso.part).has(sub))return;
+ if(sub&&!iso.pins.includes(sub))keep(sub);
+ hud.zoom=hud.zoom===sub?null:sub;
+ frameIsolated(.65);renderSheets();
+ announce(hud.zoom?'Showing '+sub:'Whole part');
+}
+// The sub-parts line up with the view, so they hide one another: offer the turn that sets them side by side.
+function turnOffered(){
+ if(!iso.focus)return false;
+ const line=iso.focus.userData.meshes.reduce((a,m)=>m.userData.ex.lengthSq()>a.lengthSq()?m.userData.ex:a,new V3());
+ return line.lengthSq()>0&&Math.abs(line.clone().applyQuaternion(iso.focus.userData.q).normalize().dot(basis(goal.az,goal.el).dir))>.88;
 }
 // Esc steps back one level at a time and never closes a kept sheet.
 function back() {
-  if (iso.part && iso.step != null) setStep(null);
+  if(!$('isoMore').hidden)more(false);
+  else if(hud.zoom)showMe(null);
+  else if(hud.expanded)expandSheet(false);
+  else if (iso.part && iso.step != null) setStep(null);
   else if (iso.apart) setApart(false);
   else if (iso.focus && piecesOf.get(iso.part).length > 1) setFocus(null);
   else if (iso.part) endInspect();
@@ -1535,20 +1688,15 @@ function reference(){
  return box;
 }
 function initWorkspace(){
- $('toolbar').append($('isobar'));
- $('bApart').before(el('span','divider'));
- $('bSheets').onclick=()=>{
-  const hidden=record.classList.toggle('no-sheets');
-  $('bSheets').setAttribute('aria-pressed',!hidden);ov.dirty=true;if(hidden)hideOverlay();
- };
- $('bDone').before(Object.assign(el('button','','Copy link'),{onclick:()=>$('bLinkHere').click()}));
+ initInspection();
  const toolSize = new ResizeObserver(() => {
   const card = $('card'), row = $('rowExplore');
   card.style.setProperty('--bar-height', ($('toolbar').offsetHeight+26)+'px');
+  if(iso.part&&narrow())card.style.setProperty('--compact-top',($('isobar').offsetHeight+12)+'px');
   if (row.offsetHeight) card.style.setProperty('--tools-bottom', (row.getBoundingClientRect().bottom-card.getBoundingClientRect().top+10)+'px');
  });
  toolSize.observe($('toolbar'));
- toolSize.observe($('rowExplore'));
+ toolSize.observe($('rowExplore'));toolSize.observe($('isobar'));
  for(const id of stageOrder){
   const st=STAGE[id],b=el('button','stage-btn');b.type='button';b.dataset.stage=id;
   b.append(el('b','full',st.name),el('b','short',st.name.replace('Beam path','Path')),el('small','',st.size));
@@ -1725,21 +1873,37 @@ function specTable(rows) {
   for (const [label, value, tg] of rows) { const tr = el('tr'), td = el('td', 'num', value == null || tagList(tg).includes('awaiting') ? '' : value); td.append(...chips(tg)); tr.append(el('td', '', label), td); t.append(tr); }
   return t;
 }
-function sheetCard(sub) {
-  const d = DOCS.SUBDOCS[sheetKey(iso.part, sub)], card = el('section', `sheet${iso.hot === sub ? ' hot' : ''}`);
-  card.dataset.sub = sub;
-  const head = el('header'), x = el('button', '', '×');
-  x.setAttribute('aria-label', `Close the sheet for ${sub}`); x.onclick = () => unkeep(sub);
-  head.append(el('span', '', d?.title || sub), x);
-  card.append(head);
-  const n = subsOf(iso.part).get(sub), all = piecesOf.get(iso.part).length;
-  if (all > 1) card.append(el('div', 'chip', n === all ? `Same on all ${all}` : `On ${n} of ${all}`));
-  if (d) { if (d.material) card.append(el('p', '', `Material: ${d.material}`)); card.append(specTable(d.rows || [])); if (d.note) card.append(el('p', '', d.note)); }
-  else card.append(el('p', '', 'No separate data is published for this sub-part.'));
-  card.onmouseenter = () => { iso.hot = sub; refreshLit(); card.classList.add('hot'); };
-  card.onmouseleave = () => { iso.hot = null; refreshLit(); card.classList.remove('hot'); };
-  card.append(el('small','sourceNote','Reference only'));
-  return card;
+const button = (label, fn, title) => { const b = el('button', '', label); b.type = 'button'; if (title) b.title = title; b.addEventListener('click', fn); return b; };
+function sheetCard(sub,preview=false){
+ const d=DOCS.SUBDOCS[sheetKey(iso.part,sub)],card=el('section','sheet screen');
+ card.dataset.sub=sub;
+ const head=el('header','bar'),label=el('span','ttl',sub);
+ head.append(label);
+ if(preview){
+   const b=button('Keep',()=>keep(sub));b.className='keep';head.append(b);
+ }else{
+   if(!narrow()){
+     const folded=hud.folded.has(sub);
+     card.classList.toggle('folded',folded);
+     head.classList.add('grab');dragCard(card,head);
+     head.append(button(folded?'›':'⌄',()=>{folded?hud.folded.delete(sub):hud.folded.add(sub);renderSheets()},folded?'Expand sheet':'Fold sheet'));
+     const handle=el('span','size-handle','◢');handle.title='Resize sheet';dragCard(card,handle,true);card.append(handle);
+   }
+   const zoom=button(hud.zoom===sub?'−':'⌖',()=>showMe(sub),hud.zoom===sub?'Return to whole part (Z)':'Show me (Z)');
+   zoom.setAttribute('aria-label',zoom.title);
+   const x=button('×',()=>unkeep(sub),'Close sheet');x.setAttribute('aria-label','Close the sheet for '+sub);
+   head.append(zoom,x);
+ }
+ const n=subsOf(iso.part).get(sub),all=piecesOf.get(iso.part).length;
+ head.append(el('span','line2',iso.focus?.userData.label||partById.get(iso.part).name));
+ card.append(head,el('h4','',d?.title||sub));
+ if(all>1)card.append(el('div','from',n===all?'Same on all '+all:'On '+n+' of '+all));
+ if(d){card.append(specTable(d.rows||[]));if(d.note)card.append(el('p','',d.note))}
+ else card.append(el('p','','No separate data is published for this sub-part.'));
+ card.onmouseenter=()=>{iso.hot=sub;refreshLit();card.classList.add('hot')};
+ card.onmouseleave=()=>{iso.hot=null;refreshLit();card.classList.remove('hot')};
+ card.append(el('small','sourceNote','Reference only'));
+ return card;
 }
 function withTerms(text, used = new Set()) {
   const p = el('p'), hits = [];
@@ -1768,7 +1932,7 @@ function renderRecord() {
   box.replaceChildren();
   $('inspBody').classList.toggle('has-record', !!p);
   if (id !== recordOf) { recordOf = id; $('inspBody').scrollTop = 0; } // a new record starts at its title
-  showPane(p?'part':'machine');
+  showPane(p?'part':'machine');renderSheets();
   if(!p)return;
   const n = piecesOf.get(id).length, terms = new Set();
   const head = el('div', 'rhead');
@@ -1785,9 +1949,6 @@ function renderRecord() {
   if(!iso.part){const b=el('button','primary','Inspect component');b.onclick=()=>{inspect(id,state.selPiece);collapsePanel()};box.append(b)}
   if(comesApart(id)&&!iso.apart){
    const b=el('button','primary','Take apart');b.onclick=()=>{if(!iso.part)inspect(id,state.selPiece);setApart(true);collapsePanel()};box.append(b);
-  }
-  if(iso.apart){
-  const spread=el('label','phoneSpread','Spread'),input=el('input');input.type='range';input.min=.4;input.max=2.5;input.step=.1;input.value=iso.apartSpread;input.oninput=()=>setSpread(input.value);spread.append(input);box.append(spread)
   }
   if(iso.part&&!comesApart(id))box.append(el('p','sourceNote','Shown as a fixed assembly. No removable joint is modelled.'));
   if(!iso.part){
@@ -1824,8 +1985,6 @@ function renderRecord() {
       b.onmouseleave = b.onblur = () => { state.hover = null; refreshLit(); };
       box.append(b);
     }
-    const preview=el('div');preview.id='preview';head.after(preview);
-    for(const sub of iso.pins) preview.after(sheetCard(sub));
   }
   box.append(specs);
   const joins = DOCS.JOINS.filter(([a, b]) => a === id || b === id);
@@ -1842,37 +2001,54 @@ function renderRecord() {
   box.append(el('h3', '', 'What the tags mean'));
   for (const t of used) box.append(el('p', '', `${tagLabel(t)}: ${srcById.has(t) ? srcById.get(t).title : TAG_KEY[t]}`));
 }
-function renderIsobar() {
-  const bar = $('isobar');
-  bar.hidden = !iso.part;
-  $('rowExplore').hidden=!!iso.part;
-  $('card').classList.toggle('inspecting',!!iso.part);
-  if (!iso.part) return;
-  const list = piecesOf.get(iso.part), N = stepsOf(iso.part).length;
-  $('isoName').textContent = partById.get(iso.part).name;
-  $('gPieces').hidden = list.length < 2;
-  $('bApart').hidden = !comesApart(iso.part);
-  $('bAll').textContent = iso.focus ? `${iso.focus.userData.label} · ${list.indexOf(iso.focus) + 1}/${list.length}` : `All ${list.length}`;
-  $('bApart').setAttribute('aria-pressed', String(iso.apart));
-  $('bApart').disabled = !comesApart(iso.part);
-  $('bApart').title = comesApart(iso.part) ? 'Take apart (T)' : 'Nothing on this part comes off: it is one piece, or welded';
-  $('apartWrap').hidden = !iso.apart;
-  $('gSteps').hidden = !iso.apart || !N;
-  $('stepLbl').textContent = iso.step ? `Step ${iso.step} / ${N}` : 'All';
-  const cap = $('stepCap');
-  cap.hidden = !(iso.apart && iso.step);
-  if (!cap.hidden) { cap.textContent = `Step ${iso.step} of ${N}: ${stepsOf(iso.part)[iso.step - 1].say}. `; cap.append(...chips(DOCS.ORDER[iso.part].tag)); }
+function renderIsobar(){
+ const compact=narrow(),on=!!iso.part,bar=$('isobar');
+ bar.hidden=!on;bar.classList.toggle('on',on);bar.classList.toggle('compact',compact);
+ $('rowExplore').hidden=on;$('rowPart').hidden=!on||compact;
+ $('card').classList.toggle('inspecting',on);$('card').classList.toggle('compact',compact&&on);
+ $('toRecord').hidden=!on;
+ more(false);
+ if(!on)return;
+ const list=piecesOf.get(iso.part),p=partById.get(iso.part),steps=stepsOf(iso.part),N=steps.length;
+ const name=iso.focus&&list.length>1?iso.focus.userData.label:p.name+(list.length>1?' ×'+list.length:'');
+ $('isoLabel').replaceChildren(el('b','',name),el('small','shape-basis',p.basis==='spec'?'Based on published parameters':'Illustrative shape'));
+ $('isoLabel').title=name;
+ $('pieceStep').hidden=list.length<2;
+ $('bAll').textContent=iso.focus?(list.indexOf(iso.focus)+1)+' / '+list.length:'All '+list.length;
+ $('bApart').hidden=!comesApart(iso.part);
+ $('bApart').setAttribute('aria-pressed',iso.apart);
+ $('apartWrap').hidden=!iso.apart;
+ $('stepStep').hidden=!iso.apart||!N;
+ $('bSteps').textContent=iso.step?(compact?'':'Step ')+iso.step+' / '+N:'All '+N;
+ $('bBack').hidden=!iso.history.length;
+ $('bBack').textContent=iso.history.length?'‹ '+partById.get(iso.history.at(-1).part).name:'';
+ $('bMore').hidden=!compact;
+ $('bTurn').hidden=!iso.apart||!turnOffered();
+ const cap=$('stepCap');cap.hidden=!(iso.apart&&iso.step);
+ if(!cap.hidden)cap.replaceChildren(el('b','','Step '+iso.step+' of '+N+' · '+steps[iso.step-1].say),' Illustrative sequence · ',...chips(DOCS.ORDER[iso.part].tag));
+ for(const [group,ids] of Object.entries({gPiece:['bBack','isoLabel','pieceStep'],gApart:['bApart','apartWrap','stepStep','bTurn'],gShow:['bGhost','bSheets'],gShare:['bLink'],gLeave:['bDone']})){
+   for(const id of ids)$(compact?'isoMore':group).append($(id));
+ }
+ if(compact){
+   bar.prepend($('isoLabel'),$(iso.apart?'stepStep':'pieceStep'));
+   $('isoMore').after($('bDone'));
+ }
+ $('gApart').parentElement.hidden=!comesApart(iso.part);
+ $('card').style.setProperty('--bar-height',($('toolbar').offsetHeight+26)+'px');
+ if(compact)$('card').style.setProperty('--compact-top',(bar.offsetHeight+12)+'px');
 }
 
 // ---------- The overlay: one leader line, drawn only while nothing moves ----------
 const ov = { dirty: true, at: 0, shown: false };
 function hideOverlay() { $('leader').setAttribute('visibility', 'hidden'); $('leaderEnd').setAttribute('visibility', 'hidden'); hideCallout(); ov.shown = false; }
 // A point on the sub-part's surface nearest the sheet (a ring's middle is empty space; a bolt ring ends on one bolt).
-function subPoint(sub,toX,toY){
+function subPoint(sub){
   const r=canvas.getBoundingClientRect(),ins=insets();
-  for(let x=W-3;x>1;x-=2)for(let y=ins.t+1;y<H-ins.b;y+=2){
+  if(!renderer)return null;
+  for(let x=W-ins.r-3;x>1;x-=2)for(let y=ins.t+1;y<H-ins.b;y+=2){
     const m=pixel(x,y);
-    if(m?.userData.sub===sub&&m.userData.part===iso.part&&pixel(x-1,y)===m&&pixel(x,y+1)===m)return{x:r.left+x,y:r.top+y};
+    if(!m||m.userData.part!==iso.part||m.userData.sub!==sub)continue;
+    if(pixel(x-1,y)===m&&pixel(x,y+1)===m)return{x:r.left+x,y:r.top+y};
   }
   return null;
 }
@@ -1905,15 +2081,18 @@ function layoutCallout() {
 function layoutOverlay() { layoutCallout(); layoutLeader(); }
 function hideLeader() { $('leader').setAttribute('visibility', 'hidden'); $('leaderEnd').setAttribute('visibility', 'hidden'); }
 function layoutLeader() {
-  if(!record.isConnected||record.classList.contains('no-sheets')){ov.dirty=false;hideLeader();return}
-  ov.dirty = false;
-  const cards = [...document.querySelectorAll('.sheet')], card = cards.find((c) => c.dataset.sub === iso.hot) || cards[0];
-  if(!iso.part||!card) { hideLeader(); return; }
-  const cr = card.getBoundingClientRect();
-  if (cr.top < document.querySelector('.rhead').getBoundingClientRect().bottom-1 || cr.top > innerHeight-20) { hideLeader(); return; }
-  const sx = cr.left < W ? cr.left + 12 : cr.left, sy = cr.top + 14, p = subPoint(card.dataset.sub, sx, sy);
-  if (!p||record.classList.contains('no-sheets')) { hideLeader(); return; }
-  if(phone.matches){hideLeader();return}
+  ov.dirty=false;
+  if(!iso.part||narrow()){hideLeader();return}
+  const cards=[...$('hud').querySelectorAll('.sheet')];
+  const card=cards.find(c=>c.dataset.sub===iso.hot)||cards[0];
+  if(!card?.offsetWidth){hideLeader();return}
+  const cr=card.getBoundingClientRect(),r=stage.getBoundingClientRect();
+  // A sheet scrolled partly out of the list keeps its line, starting from the part of the sheet that shows.
+  const lr=(card.closest('#sheetList')||stage).getBoundingClientRect();
+  if(cr.bottom<lr.top+24||cr.top>Math.min(lr.bottom,r.bottom)-15){hideLeader();return}
+  const sx=cr.left,sy=Math.max(cr.top,lr.top)+14;
+  const p=subPoint(card.dataset.sub);
+  if(!p){hideLeader();return}
   const l = $('leader'), e = $('leaderEnd');
   l.setAttribute('x1', sx); l.setAttribute('y1', sy); l.setAttribute('x2', p.x); l.setAttribute('y2', p.y); e.setAttribute('cx', p.x); e.setAttribute('cy', p.y);
   l.setAttribute('visibility', 'visible'); e.setAttribute('visibility', 'visible'); ov.shown = true;
@@ -1931,6 +2110,7 @@ function linkOf() {
   if (iso.part) {
     kv.push(['part', iso.part]);
     if (iso.focus) kv.push(['piece', slug(iso.focus.userData.label)]);
+    if(hud.zoom)kv.push(['show',slug(hud.zoom)]);
     if (iso.pins.length) kv.push(['sheets', iso.pins.map(slug).join(',')]);
     if (iso.apart) kv.push(['apart', '1']);
     if (iso.step) kv.push(['step', String(iso.step)]);
@@ -1973,7 +2153,8 @@ function applyLink(hash, back = false) {
     iso.pins = (q.get('sheets') || '').split(',').filter(Boolean).map((s) => subs.find((x) => slug(x) === s)).filter(Boolean);
     if ((q.get('apart') === '1') !== iso.apart) setApart(q.get('apart') === '1');
     if(iso.apart){setSpread(+q.get('gap')||1);setStep(+q.get('step')||null)}
-    refreshLit(); renderRecord();
+    hud.zoom=iso.pins.find(x=>slug(x)===q.get('show'))||null;
+    refreshLit();renderRecord();frameIsolated();
   } else {
     if (iso.part) endInspect();
     const selected=q.get('select')||null;
@@ -1997,17 +2178,58 @@ $('bLinkHere').onclick = async () => { if (pending) commitStage(pending); writeL
 const pointers = new Map();
 let drag = null, hoverAt = null;
 const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+// A stationary finger requests a new 3x render around the touch point.
+// Separate targets preserve both the main view and its picking buffer.
+const loupe={timer:0,lens:null};
+function stopLoupe(){
+ clearTimeout(loupe.timer);$('loupe').hidden=true;
+}
+function drawLoupe(p){
+ if(!renderer||!drag||pointers.size!==1||drag.moved)return;
+ const root=$('loupe'),cv=root.querySelector('canvas'),size=264,extent=44;
+ const hit=pickAt(p.x,p.y);
+ root.querySelector('span').textContent=hit?nameOf(hit):'';
+ root.hidden=false;
+ root.style.left=clamp(p.x-66,8,W-140)+'px';
+ root.style.top=clamp(p.y>root.offsetHeight+24?p.y-root.offsetHeight-20:p.y+26,6,H-root.offsetHeight-6)+'px';
+ if(!loupe.lens){
+   cv.width=cv.height=size;
+   const ink=new THREE.WebGLRenderTarget(size,size,{depthTexture:new THREE.DepthTexture(size,size)});
+   ink.texture.minFilter=ink.texture.magFilter=THREE.NearestFilter;
+   loupe.lens={ink,color:new THREE.WebGLRenderTarget(size,size,{stencilBuffer:true}),
+      output:new THREE.WebGLRenderTarget(size,size),data:new Uint8Array(size*size*4),ctx:cv.getContext('2d')};
+ }
+ const {ink,color,output,data,ctx}=loupe.lens,cam=camera.clone(),u=post.uniforms;
+ cam.setViewOffset(W,H,p.x-extent/2,p.y-extent/2,extent,extent);
+ const floor=U.uFloor.value.clone();
+ try{
+   U.uFloor.value.w=0;
+   u.tColor.value=color.texture;u.tInk.value=ink.texture;u.tDepth.value=ink.depthTexture;u.uTexel.value.set(1/size,1/size);
+   drawPasses(cam,ink,color,output);
+   renderer.readRenderTargetPixels(output,0,0,size,size,data);
+   const img=ctx.createImageData(size,size);
+   for(let row=0;row<size;row++)img.data.set(data.subarray(row*size*4,(row+1)*size*4),(size-row-1)*size*4);
+   ctx.putImageData(img,0,0);
+ }finally{
+   renderer.setRenderTarget(null);U.uFloor.value.copy(floor);
+   u.tColor.value=rtColor.texture;u.tInk.value=rtInk.texture;u.tDepth.value=rtInk.depthTexture;
+   u.uTexel.value.set(1/rtInk.width,1/rtInk.height);
+ }
+}
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
   if(rotating)$('bRotate').click();
   stopGlide();setHover(null);canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, local(e));
   const p = local(e);
+  stopLoupe();
+  if(e.pointerType==='touch'&&pointers.size===1)loupe.timer=setTimeout(()=>drawLoupe(p),450);
   drag = { x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, pan: panMode || e.button === 2 || e.shiftKey, pinch: pointers.size === 2 ? null : undefined };
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = local(e);
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
+  if(drag&&!$('loupe').hidden){drawLoupe(p);return}
   if (drag && pointers.size === 2) { // two fingers: pinch to zoom
     const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
     if (drag.pinch) zoomAt(d / drag.pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -2022,6 +2244,7 @@ canvas.addEventListener('pointermove', (e) => {
   hoverAt = p;
 });
 canvas.addEventListener('pointerup', (e) => {
+  stopLoupe();
   pointers.delete(e.pointerId);
   if (drag && !drag.moved && pointers.size === 0) clickAt(local(e));
   liftFinger();
@@ -2031,9 +2254,9 @@ function liftFinger() {
   if (!pointers.size) { drag = null; return; }
   const [q] = pointers.values(); if (drag) Object.assign(drag, { x: q.x, y: q.y, pinch: null, moved: true });
 }
-for (const lost of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(lost, (e) => { if (pointers.delete(e.pointerId)) liftFinger(); });
+for (const lost of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(lost, (e) => { stopLoupe(); if (pointers.delete(e.pointerId)) liftFinger(); });
 canvas.addEventListener('pointerleave', () => { hoverAt = null; setHover(null); });
-canvas.addEventListener('dblclick', (e) => { const h = pickAt(...Object.values(local(e))); if (h && !iso.part) inspect(h.mesh.userData.part, null);else if(!h)$('bHome').click(); });
+canvas.addEventListener('dblclick', (e) => { const h = pickAt(...Object.values(local(e))); if (h && !iso.part) inspect(h.mesh.userData.part, null);else if(h)showMe(h.mesh.userData.sub);else if(!h)$('bHome').click(); });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
 let previewTimer;function setHover(hit) {
   const tip = $('tip');
@@ -2042,9 +2265,9 @@ let previewTimer;function setHover(hit) {
   tip.hidden = !hit;
   clearTimeout(previewTimer);
   const area=$('preview');
-  if(area){area.replaceChildren();ov.dirty=true;if(next&&!iso.pins.includes(next.sub))previewTimer=setTimeout(()=>{
+  if(area){area.replaceChildren();ov.dirty=true;if(next&&iso.part&&!narrow()&&!iso.pins.includes(next.sub))previewTimer=setTimeout(()=>{
    if(!area.isConnected||!iso.part||drag)return;
-   const card=sheetCard(next.sub);card.querySelector('button').remove();area.append(card);ov.dirty=true;
+   area.append(sheetCard(next.sub,true));ov.dirty=true;
   },240)}
   if (hit && hoverAt) { tip.textContent = nameOf(hit); tip.style.left = `${hoverAt.x + 14}px`; tip.style.left=Math.min(hoverAt.x+14,W-tip.offsetWidth-5)+'px';tip.style.top = Math.min(hoverAt.y+14,H-tip.offsetHeight-5)+'px'; }
 }
@@ -2083,6 +2306,8 @@ addEventListener('keydown', (e) => {
   else if ((k === 'i' || k === 'I') && state.select && !iso.part) inspect(state.select, state.selPiece);
   else if ((k === 't' || k === 'T') && iso.part) setApart(!iso.apart);
   else if (k === ',' || k === '.') stepPiece(k === '.' ? 1 : -1);
+  else if(k.toLowerCase()==='l'&&iso.part)$('bTidy').click();
+  else if(k.toLowerCase()==='z'&&iso.part)showMe(hud.zoom?null:iso.hot||state.hover?.sub||iso.pins.at(-1)||null);
   else if ((k === 'g' || k === 'G') && iso.part) setGhost(!iso.context);
   else if (k === 'Backspace' && iso.history.length) { const h = iso.history.pop(); inspect(h.part, h.focus, { back: true }); done(); }
   else if (k === '0') $('bHome').click();
@@ -2123,16 +2348,19 @@ function resize() {
     post.uniforms.uTexel.value.set(1 / pw, 1 / ph);
   }
   // The first view waits for room: a hidden or tiny view would frame home far off to one side.
-  if(W>50&&H>50){if(iso.part){iso.saved=null;frameIsolated()}else if(!touched)homeView(true);homed=true}
+  if(W>50&&H>50){if(iso.part){iso.saved=null;renderIsobar();renderSheets();frameIsolated()}else if(!touched)homeView(true);homed=true}
   dirty = true; ov.dirty = true;
 }
 function draw() {
   axes();pickBuffer=null;
   const pt=new V3(0,0,here().floorZ).project(camera);
   U.uFloor.value.set((pt.x+1)*W/2,(pt.y+1)*H/2,here().floorR*ppwNow(),!here().floor||iso.part||state.explode||view.el<5?0:Math.sin(view.el*DEG));
+  drawPasses(camera,rtInk,rtColor,null);
+}
+function drawPasses(cam,ink,color,output) {
   // The ink pass: normals, lit state and ids of what is solid; a ghost and light have no outline.
   for (const m of solids) { const pc = m.userData.piece; m.visible = !m.userData.light && shownMesh(m) && pc.visible && !pc.userData.ghost; if (m.visible) m.material = INK; }
-  renderer.setRenderTarget(rtInk); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(ink); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
   // The colour pass: the solid parts in their materials, the context as an x-ray ghost.
   for (const m of solids) {
     const pc = m.userData.piece;
@@ -2140,9 +2368,9 @@ function draw() {
     if (!m.visible) continue;
     m.material = pc.userData.ghost ? GHOST : m.userData.colorMat;
   }
-  renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(color); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
   lastCalls = renderer.info.render.calls; lastTris = renderer.info.render.triangles;
-  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  renderer.setRenderTarget(output); renderer.render(postScene, postCam);
 }
 // Ids of everything that can be pointed at, light included. Drawn only when a pointer asks, then the scene is restored.
 function drawIds() {
@@ -2233,7 +2461,7 @@ const toClient = (p) => { const r = canvas.getBoundingClientRect(), q = p.clone(
 window.__app = {
   // Still: nothing glides or moves, the overlay is laid out and the address says what is on screen.
   ready: () => hasDrawn, still: () => !glide && !pending && !ov.dirty && location.hash === linkOf(), state, iso, view, goal, home, docs: DOCS, pieces, piecesOf,
-  select, inspect, endInspect, setFocus, stepPiece, setExplode, setSpread, setApart, setStep, stepBy, setGhost, keep, unkeep, back, setTheme, homeView,
+  select, inspect, endInspect, setFocus, stepPiece, setExplode, setSpread, setApart, setStep, stepBy, setGhost, keep, unkeep, showMe, hud, back, setTheme, homeView,
   vesselIds: vessel ? vessel.parts.map(p => p.id) : [],
   linkOf, applyLink, boxOfPart, insets, toVerify, shipped: SHIPPED, sheetKey, phone: () => phone.matches,
   // Where a part (or one piece) is on the page, as client px: [x, y] of its box's centre, for clicks in scenarios.
