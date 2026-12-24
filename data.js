@@ -373,6 +373,37 @@
       ['Why later shots are missing. The paper stops at N210808. A stronger burn pushes the fuel apart sooner, so the triple product falls while the yield rises.', ['S22']]
     ]
   };
+  // Install lists only joints that open in this drawing. Each kit line names a drawn sub-part, the number drawn in one
+  // joint and its name on the page. A component appears in one joint only, so the totals never count it twice.
+  const INSTALL = {
+    release: { status: 'Reference only', rev: 'Study R1', date: '2026-12-24', config: 'NIF study model',
+      note: 'These joints show where the model comes apart. They are not an installation procedure. Quantities are the numbers drawn. The sources used here give no fasteners, torques or handling steps.' },
+    groups: [{ id: 'optics', name: 'Final optics', size: 'Chamber view' }, { id: 'target', name: 'Target', size: 'Target view, drawn 1000 times larger' }],
+    joints: [
+      { id: 'foa-modules', group: 'optics', name: 'Optics modules on the frame', where: 'One quad. All 48 assemblies are drawn alike', show: ['foa', 'Q15T'],
+        ends: ['Mounting frame on the port', 'Four optics modules'], note: 'The published description says the frame holds four modules on the port. The joint itself is schematic.', tags: ['S13', a],
+        kit: [['foa', 'Mounting frame', 1, 'Mounting frame'], ['foa', '4 module housings', 4, 'Module housing']],
+        gaps: [['Fasteners', 'Type, thread, grade and torque'], ['Seal', 'Seal type, material and replacement rule'], ['Alignment', 'Datum and permitted error'], ['Lifting', 'Mass and lifting points']] },
+      { id: 'foa-optics', group: 'optics', name: 'Optics stack in the modules', where: 'One quad. All 48 assemblies are drawn alike', show: ['foa', 'Q15T'],
+        ends: ['Four optics modules', 'Eight kinds of optic, in beam order'], note: 'The order of the optics is published. How each optic is held is not drawn.', tags: ['S13', a],
+        kit: [['foa', '4 vacuum windows', 4, 'Vacuum window'], ['foa', '2 polarisation rotators', 2, 'Polarisation rotator'], ['foa', '4 doubler crystals', 4, 'Doubler crystal'], ['foa', '4 phase plates', 4, 'Phase plate'],
+          ['foa', '4 tripler crystals', 4, 'Tripler crystal'], ['foa', '4 focus lenses', 4, 'Focus lens'], ['foa', '4 main debris shields', 4, 'Main debris shield'], ['foa', '4 disposable shields', 4, 'Disposable debris shield']],
+        gaps: [['Mounts', 'How each optic is held and located'], ['Cleanliness', 'Handling class and inspection limits'], ['Exchange', 'When each optic is replaced']] },
+      { id: 'hohlraum-halves', group: 'target', name: 'Hohlraum halves', where: 'Middle of the hohlraum', show: ['hohlraum', 'Around the capsule'],
+        ends: ['Upper half', 'Lower half'], note: 'The two halves are published. The shape of the joint between them is not drawn.', tags: ['S17', a],
+        kit: [['hohlraum', 'Upper half', 2, 'Hohlraum half']], gaps: [['Joint', 'Fit and adhesive between the halves'], ['Alignment', 'Permitted offset of the two halves']] },
+      ...[['upper', 'Upper end'], ['lower', 'Lower end']].map(([k, label]) => ({ id: 'window-' + k, group: 'target', name: label + ', entrance window', where: label + ' of the hohlraum', show: ['leh', label],
+        ends: ['Hohlraum end', 'Washer and two window films'], note: 'The storm window has a holder that is not drawn.', tags: ['S18', a],
+        kit: [['leh', 'Gold washer', 1, 'Gold washer'], ['leh', 'Pressure window', 1, 'Pressure window'], ['leh', 'Storm window', 1, 'Storm window']],
+        gaps: [['Bond', 'How washer and films are attached'], ['Leak test', 'Method and limit at low temperature']] })),
+      { id: 'thermal-package', group: 'target', name: 'Thermal package round the hohlraum', where: 'Around the hohlraum', show: ['tmp', 'Around the hohlraum'],
+        ends: ['Upper and lower can', 'Diagnostic band'], note: 'The cans surround and align the hohlraum. Their shape is simplified.', tags: ['S17', 'S18', a],
+        kit: [['tmp', 'Upper can', 2, 'Can'], ['tmp', 'Diagnostic band', 1, 'Diagnostic band']], gaps: [['Joint', 'Fit between cans and band'], ['Gas and wires', 'Fill lines, heaters and sensors']] },
+      ...[['upper', 'Upper arm'], ['lower', 'Lower arm']].map(([k, label]) => ({ id: 'arm-' + k, group: 'target', name: label + ' on the thermal package', where: label, show: ['arms', label],
+        ends: ['End of the thermal package', 'Silicon cooling arm'], note: 'A cooling arm grips each end of the package. The grip is drawn as plain contact.', tags: ['S18', a],
+        kit: [['arms', 'Silicon arm', 1, 'Silicon arm']], gaps: [['Grip', 'Contact force and shape of the fingers'], ['Cooling', 'Approved temperature limits']] }))
+    ]
+  };
   const VESSEL_VIEW = { label: 'Chamber wall', parts: ['shell', 'shield', 'firstWall'] };
-  root.MACHINE_DOCS = { VESSEL_VIEW, STAGES, SOURCES, GROUPS, PARTS, JOINS, ORDER, SUBMAP, SUBDOCS, GLOSSARY, NOT_DRAWN, HEADLINE, LAWSON };
+  root.MACHINE_DOCS = { VESSEL_VIEW, STAGES, SOURCES, GROUPS, PARTS, JOINS, ORDER, SUBMAP, SUBDOCS, GLOSSARY, NOT_DRAWN, HEADLINE, LAWSON, INSTALL };
 })(typeof window !== 'undefined' ? window : globalThis);

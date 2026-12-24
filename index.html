@@ -29,6 +29,7 @@
       <nav class="ts-tabs" aria-label="Study workspace">
         <button type="button" id="tsExplore" aria-label="Study overview" aria-controls="inspBody" aria-current="page">Study</button>
         <button type="button" id="tsApart" aria-label="Take apart: separation reference" aria-controls="dialog" title="Which parts separate in this study model">Take apart</button>
+        <button type="button" id="tsInstall" aria-label="Install reference sheets" aria-controls="install" title="Joints in this drawing, drawn quantities and missing owner data">Install</button>
         <a id="tsDocs" class="ts-doc" href="#" download="NIF-reference.html" title="Download the NIF study reference">Documentation <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg></a>
         <span id="tsPart" hidden>Inspecting · <b id="tsPartName"></b></span>
       </nav>
@@ -212,6 +213,36 @@
       <button type="button" role="tab" id="tSources" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg>Sources</button>
     </div>
   </aside>
+  <section class="install" id="install" aria-labelledby="instTitle" hidden>
+    <header class="inst-head">
+      <div class="inst-title">
+        <h2 id="instTitle" tabindex="-1">Install reference</h2>
+        <p id="instMeta"></p>
+      </div>
+      <span class="inst-status" id="instStatus"></span>
+      <div class="inst-acts">
+        <button type="button" id="instClose" title="Return to the 3D view (Esc)">Back to the 3D view</button>
+        <button type="button" id="instPrint" title="Print the kit and a sheet for each selected joint, or save them as a PDF">Print or save PDF</button>
+        <button type="button" id="instCsv" title="Download the selected joints' kit lines and owner-data gaps as a spreadsheet file">Download CSV</button>
+      </div>
+    </header>
+    <p class="inst-note" id="instNote"></p>
+    <div class="inst-body">
+      <nav class="inst-index" aria-labelledby="instIndexH">
+        <div class="inst-index-head">
+          <h3 id="instIndexH">Joints</h3>
+          <span id="instCount" aria-live="polite"></span>
+        </div>
+        <div class="inst-pick">
+          <button type="button" id="instKit">Kit for the selected</button>
+          <button type="button" id="instAll">Select all</button>
+          <button type="button" id="instNone">Clear</button>
+        </div>
+        <div id="instList"></div>
+      </nav>
+      <div class="inst-doc" id="instDoc"></div>
+    </div>
+  </section>
   <footer class="statbar" id="statbar">
     <svg class="mouse" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.8" width="7" height="12.4" rx="3.5"/><path d="M8 4v2.4"/></svg>
     <div class="hint" id="hint"></div>
@@ -219,6 +250,7 @@
     <div class="ro" id="roLine" aria-hidden="true"></div>
   </footer>
 </div>
+  <div id="instPack" class="inst-pack"></div>
   <dialog id="dialog" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button aria-label="Close dialog" id="closeDialog">×</button></header><div id="contents"></div></dialog>
   <p id="banner" class="banner" hidden></p>
 <svg id="overlay" class="overlay" aria-hidden="true"><line id="callLine" visibility="hidden"/><line id="leader" visibility="hidden"/><circle id="leaderEnd" r="3" visibility="hidden"/></svg>
@@ -283,6 +315,7 @@ function showDialog(sources){
  ['Separate the parts','E toggles the exploded view. In inspection use comma and period to cycle pieces and G for the ghost. Press T for a breakdown where available. Use [ and ] to adjust spread.'],
  ['Inside a final optics assembly','Inspect the final optics assemblies and press T. One assembly opens and its optics separate along the beam, in the order the light meets them.'],
  ['Lawson chart','The Lawson tab places one NIF shot beside magnetic machines and explains how to compare them.'],
+ ['Install','Install lists the joints that open in this drawing, with drawn quantities and the data an owner must still supply. Tick joints to build a kit, then print it or download a CSV file.'],
  ['Sheets and links','Hover to preview. Select a sub-part to keep its sheet beside the part. Drag a sheet by its bar, or resize it at the corner. Press Z to zoom to a sub-part and L to tidy. On a phone the sheets sit in a drawer at the bottom, and More holds the other controls. Hold a finger still for a magnifier. Use × to close a sheet. Esc goes back one level. Copy link saves the current view. Local links require the same files.']
  ])body.append(el('h3','',title),el('p','',desc));
  }
@@ -1112,6 +1145,7 @@ const nameOf = (hit) => {
 // at the chamber centre, so the jump from 10 m to 11 mm is seen as one.
 let pending = null;
 function setStage(id, o = {}) {
+  closeInstall();
   if (!Object.hasOwn(STAGE, id)) return;
   if (id === state.stage && !pending) return;
   pending = null;
@@ -1196,6 +1230,7 @@ function frameIsolated(dur = 0, delay = 0) {
 // Going in mirrors coming back: the rest turns to a ghost, then the part lifts out while the camera glides to it.
 function inspect(id, focus = null, o = {}) {
   if (!partById.has(id)) return;
+  closeInstall();
   hud.zoom=null;
   if(!piecesOf.get(id).includes(focus))focus=null;
   if (stageOf(id) !== state.stage || pending) {
@@ -1717,6 +1752,8 @@ function reference(){
  box.append(el('h2','','Sub-parts'));
  for(const [key,d] of Object.entries(DOCS.SUBDOCS)){const names=[...new Set(Object.entries(DOCS.SUBMAP).filter(([,v])=>v===key).map(([k])=>DOCS.PARTS.find(p=>p.id===k.split('|')[0]).name))];box.append(el('h3','',names.join(' and ')+': '+d.title),specTable(d.rows||[]),el('p','',d.note||''))}
  box.append(el('h2','','Lawson chart'),el('p','',DOCS.LAWSON.lead),specTable([...DOCS.LAWSON.points.map(p=>[p.name+' · '+p.what,p.t+' keV · '+p.n.toExponential(1)+' keV s per cubic metre',p.tag]),...DOCS.LAWSON.curves.map(c=>[c.name,c.what,c.tag])]),...DOCS.LAWSON.notes.map(([t])=>el('p','',t)));
+ box.append(el('h2','','Install reference'),el('p','',INST.RELEASE.statusNote));
+ for(const j of INST.JOINTS)box.append(el('h3','',j.name),specTable([['Ends',j.ends.join(' / '),j.tags],...j.kit.map(k=>[k.title,k.qty+' drawn',j.tags])]),el('p','',AWAIT+': '+j.gaps.map(([k,v])=>k+' ('+v.toLowerCase()+')').join(', ')+'.'));
  box.append(el('h2','','Not drawn'));
  for(const [name,why,t] of DOCS.NOT_DRAWN){const row=el('p','',name+': '+why+' ');row.append(chip(t));box.append(row)}
  box.append(el('h2','','Sources'));
@@ -1762,12 +1799,12 @@ function initWorkspace(){
   card.title=label+' · '+tag;card.append(v,el('span','figure-label',label),el('span','figure-detail',tag));card.insertAdjacentHTML('beforeend',marks[i%marks.length]);$('kfRow').append(card);
  }
  $('tMachine').onclick=()=>showPane('machine');$('tPart').onclick=()=>showPane('part');$('tRun').onclick=()=>showPane('run');$('tChart').onclick=()=>showPane('chart');
- $('bFind').onclick=()=>{fold('insp',false);showPane('machine');$('search').focus();$('search').scrollIntoView({block:'nearest'})};
+ $('bFind').onclick=()=>{closeInstall();fold('insp',false);showPane('machine');$('search').focus();$('search').scrollIntoView({block:'nearest'})};
  $('toDiagram').onclick=()=>window.scrollTo(0,0);
  $('tHelp').onclick=()=>showDialog(false);
  $('bClearSelected').onclick=()=>select(null);
  $('bInspectSelected').onclick=()=>inspect(state.select,state.selPiece);
- $('tsExplore').onclick=()=>{endInspect();select(null);fold('insp',false);collapsePanel()};
+ $('tsExplore').onclick=()=>{closeInstall();endInspect();select(null);fold('insp',false);collapsePanel()};
  $('tsApart').onclick=()=>{
   const info=el('div');
   info.append(el('p','','Reference only. The order in which these parts separate is illustrative. No installation or handling procedure is given.'));
@@ -1830,7 +1867,7 @@ function setupInput(){
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   const input=el('input');input.type='search';input.placeholder='Inspect fuel capsule';input.setAttribute('aria-label','Viewer command');
   const run=el('button','primary','Run'),listen=el('button','','Listen'),note=el('p');
-  const actions={home:'bHome',beams:'beamSwitch',cutaway:'bCut',explode:'bExplode',ghost:'bGhost',done:'bDone','take apart':'bApart','zoom in':'bZoomIn','zoom out':'bZoomOut','lawson chart':'tChart','run guide':'tRun'};
+  const actions={home:'bHome',beams:'beamSwitch',cutaway:'bCut',explode:'bExplode',ghost:'bGhost',done:'bDone','take apart':'bApart','zoom in':'bZoomIn','zoom out':'bZoomOut','lawson chart':'tChart','run guide':'tRun',install:'tsInstall'};
   const execute=()=>{
    const q=input.value.toLowerCase().replace(/[.!?]/g,'').trim();
    const part=q.replace(/^(inspect|show|select|open) (the )?/,'');
@@ -2140,8 +2177,270 @@ function describeView() {
   if ($('viewDesc').textContent !== t) $('viewDesc').textContent = t;
 }
 
+// ---------- Install: the joints that open in this drawing. The data is DOCS.INSTALL ----------
+const AWAIT = 'Awaiting owner data';
+const KIND_NAME = { drawn: 'Drawn component' };
+const SECTIONS = [['drawn', 'Drawn components', 'Numbers in this model. Stock and real installation details await confirmation.']];
+const INST = {
+  RELEASE: { ...DOCS.INSTALL.release, statusNote: DOCS.INSTALL.release.note }, GROUPS: DOCS.INSTALL.groups,
+  JOINTS: DOCS.INSTALL.joints.map((j) => ({ ...j, side: j.where, size: 'Schematic joint', kit: j.kit.map(([part, sub, qty, title]) => ({ doc: sheetKey(part, sub), qty, kind: 'drawn', title })) }))
+};
+const instById = new Map(INST.JOINTS.map((j) => [j.id, j]));
+const instGroup = new Map(INST.GROUPS.map((g) => [g.id, g]));
+const install = { open: false, joint: null, pick: new Set(INST.JOINTS.map((j) => j.id)) };
+const picked = () => INST.JOINTS.filter((j) => install.pick.has(j.id)).map((j) => j.id);
+// Evidence, spelled out: a published source, or how a value was arrived at (a null tag is a derived value).
+const evidenceText = t => tagList(t).map(tagLabel).join(' · ');
+const evidenceChip = t => el('span','ev',evidenceText(t));
+const awaitChip = () => el('span', 'await', AWAIT);
+const specRows = k => DOCS.SUBDOCS[k.doc].rows;
+// The selected joints' kit, one line per section and sheet: which joints need it, how many each, and the total.
+function kitOf(ids) {
+  const lines = new Map();
+  for (const id of ids) {
+    const j = instById.get(id);
+    for (const k of j.kit) {
+      const sect = j.option ? 'option' : k.kind, key = `${sect}|${k.doc}`;
+      if (!lines.has(key)) lines.set(key, { sect, doc: k.doc, kind: k.kind, joints: [], each: new Set(), total: 0 });
+      const L = lines.get(key);
+      L.joints.push(j.id); L.each.add(k.qty); L.total += k.qty;
+    }
+  }
+  return [...lines.values()];
+}
+function instTable(head, rows, cls = []) {
+  const w = el('div', 'tw'), t = el('table'), th = el('thead'), tr = el('tr'), tb = el('tbody');
+  head.forEach((h, i) => { const c = el('th', cls[i] || null, h); c.scope = 'col'; tr.append(c); });
+  th.append(tr);
+  for (const r of rows) {
+    const row = el('tr');
+    r.forEach((v, i) => { const c = el(i === 0 ? 'th' : 'td', cls[i] || null); if (i === 0) c.scope = 'row'; c.append(...(Array.isArray(v) ? v : [v])); row.append(c); });
+    tb.append(row);
+  }
+  t.append(th, tb); w.append(t);
+  return w;
+}
+function sheetHead(title, sub) {
+  const h = el('header', 'is-head'), t = el('div'), h3 = el('h3', null, title);
+  h3.tabIndex = -1;
+  t.append(el('p', 'is-kicker', 'NIF · Install reference'), h3);
+  if (sub) t.append(el('p', 'is-sub', sub));
+  const R = INST.RELEASE, dl = el('dl', 'is-block');
+  for (const [k, v] of [['Status', R.status], ['Revision', R.rev], ['Date', R.date], ['Applies to', R.config]]) dl.append(el('dt', null, k), el('dd', k === 'Status' ? 'is-status' : null, v));
+  h.append(t, dl);
+  return h;
+}
+function sheetFoot(tags) {
+  const f = el('footer', 'is-foot'), ids = [...new Set(tags)].filter((t) => srcById.has(t)).sort((a, b) => +a.slice(1) - +b.slice(1));
+  const p = el('p'); p.append(el('b', null, `${INST.RELEASE.status}. `), INST.RELEASE.statusNote);
+  f.append(p);
+  if (ids.length) {
+    const ul = el('ul');
+    for (const id of ids) { const s = srcById.get(id); ul.append(el('li', null, `${id}: ${s.title}${s.who ? ` (${s.who})` : ''}${s.url ? `, ${s.url}` : ''}`)); }
+    f.append(el('p', null, 'Sources'), ul);
+  }
+  return f;
+}
+// One joint's sheet. On screen it has its actions; in the print pack it does not.
+function jointSheet(j, screen) {
+  const g = instGroup.get(j.group), s = el('article', 'is-sheet');
+  s.dataset.joint = j.id;
+  s.append(sheetHead(j.name, `${j.id} · ${g.name} · ${j.size}`));
+  if (screen) {
+    const a = el('div', 'is-acts');
+    a.append(button('← Kit for the selected', () => openJoint(null)), button('Show in the 3D view', () => showJoint(j), 'Leave Install and inspect this joint in the model'));
+    s.append(a);
+  }
+  s.append(el('h4', null, 'The joint'));
+  const dl = el('dl', 'is-facts');
+  const facts = [
+    ['End A', j.ends[0]],
+    ['End B', j.ends[1]],
+    ['Where', j.side],
+    ['Evidence', evidenceText(j.tags)]
+  ];
+  for (const [k, v] of facts) dl.append(el('dt', null, k), el('dd', null, v));
+  s.append(dl);
+  if (j.note) s.append(el('p', 'small', j.note));
+  s.append(el('h4', null, 'Kit for this joint'));
+  s.append(instTable(['Item', 'Kind', 'Drawn qty', 'Unit', 'Confirmed stock'],
+    j.kit.map((k) => [k.title, j.option ? `Option · ${KIND_NAME[k.kind]}` : KIND_NAME[k.kind], String(k.qty), 'pcs', awaitChip()]), [null, null, 'n', null, null]));
+  s.append(el('p', 'small explain', 'Drawn quantity is what the model shows for this one joint. Confirmed stock is for the owner to fill in from the parts actually held.'));
+  s.append(el('h4', null, 'Sizes from the sheets'));
+  const rows = [];
+  for (const k of j.kit) for (const [n, v, t] of specRows(k)) rows.push([k.title, n, v ?? AWAIT, evidenceChip(t)]);
+  s.append(instTable(['Item', 'Property', 'Value', 'Evidence'], rows));
+  s.append(el('h4', null, 'Awaiting owner data'));
+  s.append(el('p', 'small explain', 'A field sheet needs these, and no source gives them. They stay open until the owner supplies them.'));
+  s.append(instTable(['Field', 'What is needed', 'Value'], j.gaps.map(([k, v]) => [k, v, awaitChip()])));
+  s.append(sheetFoot([...j.tags, ...j.kit.flatMap((k) => specRows(k).map((r) => r[2]))]));
+  return s;
+}
+// The kit for the selected joints, by section.
+function kitSheet(ids, screen) {
+  const s = el('article', 'is-sheet');
+  s.dataset.kit = ids.join(',');
+  const all = ids.length === INST.JOINTS.length;
+  s.append(sheetHead(all ? `Kit for all ${ids.length} joints` : `Kit for ${ids.length} of ${INST.JOINTS.length} joints`, ids.length ? (all ? 'Every joint that opens in this drawing' : ids.join(' · ')) : 'No joints selected'));
+  if (!ids.length) { s.append(el('p', null, 'Tick joints in the list to add up their kit.')); return s; }
+  s.append(el('p',null,'Each joint adds its drawn components once. The final optics joints describe one of 48 assemblies.'));
+  const lines = kitOf(ids);
+  for (const [sect, name, what] of SECTIONS) {
+    const mine = lines.filter((L) => L.sect === sect);
+    if (!mine.length) continue;
+    s.append(el('h4', null, name), el('p', 'small', what));
+    s.append(instTable(['Item', 'Each joint', 'Joints', 'Total drawn', 'Unit', 'Confirmed stock'],
+      mine.map((L) => {
+        const k=instById.get(L.joints[0]).kit.find(k=>k.doc===L.doc);
+        const item=[el('span',null,k.title),el('br'),el('span','small',evidenceText(instById.get(L.joints[0]).tags))];
+        const js=[el('span',null,L.joints.length+' · '),el('span','mono',L.joints.join(', '))];
+        return [item, [...L.each].join(' or '), js, String(L.total), 'pcs', awaitChip()];
+      }), [null, 'n', null, 'n', null, null]));
+  }
+  s.append(el('h4', null, 'Spares'));
+  s.append(awaitChip());
+  if(screen)s.append(el('p','small','Open a joint for its two ends, drawing dimensions and open questions.'));
+  s.append(sheetFoot(ids.flatMap((id) => instById.get(id).tags)));
+  return s;
+}
+
+// The CSV: one line per joint and kit item, one per owner-data gap, then the kit totals. Unknowns stay in it as
+// "Awaiting owner data", and each value keeps its unit and its evidence.
+function csvOf(ids) {
+  const R = INST.RELEASE;
+  const head = ['revision', 'status', 'joint_id', 'joint_name', 'group', 'size', 'end_a', 'end_b', 'line', 'item', 'sheet', 'qty_per_joint', 'qty_total', 'unit', 'confirmed_stock', 'spec', 'evidence', 'note'];
+  const rows = [head];
+  for (const id of ids) {
+    const j = instById.get(id), base = [R.rev, R.status, j.id, j.name, instGroup.get(j.group).name, j.size, j.ends[0], j.ends[1]];
+    for (const k of j.kit) {
+      const sr = specRows(k);
+      rows.push([...base, j.option ? `option, ${KIND_NAME[k.kind].toLowerCase()}` : KIND_NAME[k.kind].toLowerCase(), k.title, k.doc, k.qty, '', 'pcs', AWAIT,
+        sr.map(([n, v]) => `${n} · ${v ?? AWAIT}`).join('; '), sr.map(([n, , t]) => `${n} · ${evidenceText(t)}`).join('; '), j.note || '']);
+    }
+    for (const [k, v] of j.gaps) rows.push([...base, 'owner data', k, '', '', '', '', AWAIT, v, '', '']);
+  }
+  for (const L of kitOf(ids)) {
+    rows.push([R.rev, R.status, '', `Kit total, ${L.joints.length} joint${L.joints.length === 1 ? '' : 's'}`, '', '', '', '', `kit total, ${SECTIONS.find((x) => x[0] === L.sect)[1].toLowerCase()}`,
+      instById.get(L.joints[0]).kit.find(k=>k.doc===L.doc).title,L.doc,[...L.each].join(' or '),L.total,'pcs',AWAIT,'','Derived from drawn quantities',L.joints.join(' ')]);
+  }
+  rows.push([R.rev, R.status, '', 'Spares', '', '', '', '', 'spares', 'Spares', '', '', '', '', AWAIT, 'Spares are unspecified in the study.', '', '']);
+  const cell = (v) => { const t = String(v ?? ''); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  return rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+function downloadCsv() {
+  const ids = picked();
+  if (!ids.length) { announce('Select at least one joint first.'); return; }
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob(['﻿', csvOf(ids)], { type: 'text/csv;charset=utf-8' }));
+  a.download = `nif-install-${slug(INST.RELEASE.rev)}.csv`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  announce(`Downloaded the CSV for ${ids.length} joint${ids.length === 1 ? '' : 's'}.`);
+}
+// The print pack: the kit, then a sheet per selected joint, each from a new page.
+function buildPack() {
+  const ids = picked();
+  $('instPack').replaceChildren(kitSheet(ids, false), ...ids.map((id) => jointSheet(instById.get(id), false)));
+}
+
+function renderIndex() {
+  const box = $('instList');
+  box.replaceChildren();
+  for (const g of INST.GROUPS) {
+    const fs = el('fieldset', 'inst-grp'), lg = el('legend', null, g.name), ul = el('ul');
+    lg.append(el('small', null, g.size));
+    for (const j of INST.JOINTS.filter((x) => x.group === g.id)) {
+      const li = el('li'), cb = el('input'), b = el('button', 'inst-j');
+      cb.type = 'checkbox';
+      cb.dataset.joint = j.id;
+      cb.setAttribute('aria-label', `Add ${j.name} to the kit`);
+      cb.addEventListener('change', () => { if (cb.checked) install.pick.add(j.id); else install.pick.delete(j.id); syncIndex(); if (!install.joint) renderInstallDoc(); });
+      b.type = 'button';
+      b.dataset.joint = j.id;
+      b.append(el('span', 'nm', j.name), el('span', 'id', `${j.id} · ${j.size}`));
+      b.addEventListener('click', () => openJoint(j.id));
+      li.append(cb, b);
+      ul.append(li);
+    }
+    fs.append(lg, ul);
+    box.append(fs);
+  }
+}
+function syncIndex() {
+  for (const cb of $('instList').querySelectorAll('input')) cb.checked = install.pick.has(cb.dataset.joint);
+  for (const b of $('instList').querySelectorAll('.inst-j')) { if (b.dataset.joint === install.joint) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+  if (install.joint) $('instKit').removeAttribute('aria-current'); else $('instKit').setAttribute('aria-current', 'true');
+  $('instCount').textContent = `${install.pick.size} of ${INST.JOINTS.length} selected`;
+}
+function renderInstallDoc() {
+  const doc = $('instDoc'), j = instById.get(install.joint);
+  doc.replaceChildren(j ? jointSheet(j, true) : kitSheet(picked(), true));
+  doc.scrollTop = 0;
+}
+function renderInstall() {
+  const R = INST.RELEASE;
+  $('instMeta').textContent = `${INST.JOINTS.length} schematic joints · ${R.config} · ${R.rev}, ${R.date}`;
+  $('instStatus').textContent = R.status;
+  $('instNote').textContent = R.statusNote;
+  renderIndex();
+  syncIndex();
+  renderInstallDoc();
+}
+function openInstall(joint = null, pick = null) {
+  if (pending) commitStage(pending);
+  fold('top',false);
+  if (iso.part) endInspect();
+  if (state.select) select(null);
+  if (pick != null) install.pick = new Set(pick.filter((id) => instById.has(id)));
+  install.joint = instById.has(joint) ? joint : null;
+  if (!install.open) {
+    install.open = true;
+    document.documentElement.classList.add('inst-open');
+    document.querySelector('.app').classList.add('installing');
+    $('install').hidden = false;
+    $('tsExplore').removeAttribute('aria-current');
+    $('tsInstall').setAttribute('aria-current', 'page');
+  }
+  renderInstall();
+  $('instTitle').focus({ preventScroll: true });
+  announce(install.joint ? `Install sheet: ${instById.get(install.joint).name}.` : 'Install reference.');
+}
+function closeInstall() {
+  if (!install.open) return;
+  install.open = false;
+  document.documentElement.classList.remove('inst-open');
+  document.querySelector('.app').classList.remove('installing');
+  $('install').hidden = true;
+  $('tsInstall').removeAttribute('aria-current');
+  $('tsExplore').setAttribute('aria-current', 'page');
+  resize(); dirty = true;
+}
+function openJoint(id) {
+  install.joint = instById.has(id) ? id : null;
+  syncIndex();
+  renderInstallDoc();
+  $('instDoc').querySelector('h3')?.focus({ preventScroll: true });
+  if (innerWidth<=960) $('instDoc').scrollIntoView({block:'start'});
+}
+function showJoint(j) {
+  closeInstall();
+  const [part, label] = j.show;
+  const pc = (piecesOf.get(part) || []).find((x) => x.userData.label === label) || null;
+  resize(); inspect(part,pc); if(comesApart(part))setApart(true);
+  $('bDone')?.focus({ preventScroll: true });
+}
+$('tsInstall').addEventListener('click', () => { if (!install.open) openInstall(install.joint); else $('instTitle').focus(); });
+$('instKit').addEventListener('click', () => openJoint(null));
+$('instAll').addEventListener('click', () => { install.pick = new Set(INST.JOINTS.map((j) => j.id)); syncIndex(); if (!install.joint) renderInstallDoc(); });
+$('instClose').addEventListener('click', () => { closeInstall(); $('tsInstall').focus(); });
+$('instNone').addEventListener('click', () => { install.pick.clear(); syncIndex(); if (!install.joint) renderInstallDoc(); });
+$('instCsv').addEventListener('click', downloadCsv);
+$('instPrint').addEventListener('click', () => { buildPack(); window.print(); });
+window.addEventListener('beforeprint', () => { if (install.open) buildPack(); });
+
 // ---------- Links: the state lives in the address, so a view can be shared and Back works ----------
 function linkOf() {
+  if (install.open) return `#stage=${state.stage}&install=${install.joint || 'kit'}&pick=${picked().join(',')}&theme=${themeName()}`;
   const kv = [['stage', state.stage]];
   if (iso.part) {
     kv.push(['part', iso.part]);
@@ -2164,7 +2463,7 @@ function linkOf() {
 }
 let linkKey = null, linkAt = 0;
 function writeLink() { // a new part or piece adds a history entry; anything else replaces the current one
-  const h = linkOf(), key = [state.stage, iso.part, iso.focus?.userData.label, state.select].join('|');
+  const h = linkOf(), key = [install.open, install.joint, state.stage, iso.part, iso.focus?.userData.label, state.select].join('|');
   if (h === location.hash) return;
   if (linkKey !== null && key !== linkKey) history.pushState(null, '', h); else history.replaceState(null, '', h);
   linkKey = key;
@@ -2176,6 +2475,12 @@ function applyLink(hash, back = false) {
   // A part names its stage; without a part the link says which, and a bare link opens the chamber.
   const named = [q.get('part'), q.get('select')].find((id) => partById.has(id)), stageId = named ? stageOf(named) : Object.hasOwn(STAGE, q.get('stage')) ? q.get('stage') : HOME_STAGE;
   if (stageId !== state.stage || pending) { if (iso.part) endInspect(); commitStage(stageId, true); }
+  if (q.has('install')) {
+    openInstall(q.get('install'), q.has('pick') ? q.get('pick').split(',') : null);
+    linkKey = [install.open, install.joint, state.stage, iso.part, iso.focus?.userData.label, state.select].join('|');
+    return;
+  }
+  closeInstall();
   const cut=here().canCut&&(q.has('cut')?q.get('cut')!=='0':!!here().cut),explode=q.has('explode')&&here().canExplode;
   setBeams(q.get('beams')!=='0');state.cut=cut; setExplode(explode);setGhost(q.get('ghost')!=='0');
   if (state.explode) {state.spread=clamp(+q.get('explode')||1,.4,2.5);$('sSpread').value=state.spread;$('oSpread').textContent=state.spread.toFixed(1)+'×';if(!q.has('part'))frameParts(homePieces(),1.08)}
@@ -2202,7 +2507,7 @@ function applyLink(hash, back = false) {
   const known = named || Object.hasOwn(STAGE, q.get('stage')), far = 4 * fit.half;
   if (known && v.length === 6 && v.every(Number.isFinite) && Math.hypot(v[3], v[4], v[5]) < far) { Object.assign(goal, { az: v[0], el: clamp(v[1], -89.99, 89.99), zoom: clamp(v[2], ZMIN, zoomMax()) }); goal.target.set(v[3], v[4], v[5]); setTo(view, goal); glide = null; touched = true; }
   else if (!iso.part && homed) homeView(true);
-  linkKey = [state.stage, iso.part, iso.focus?.userData.label, state.select].join('|');
+  linkKey = [install.open, install.joint, state.stage, iso.part, iso.focus?.userData.label, state.select].join('|');
   dirty = true;
 }
 addEventListener('popstate', () => applyLink(location.hash, true));
@@ -2322,8 +2627,8 @@ addEventListener('keydown', (e) => {
   if(e.key==='Escape'&&(!$('looks').hidden||!$('viewMenu').hidden)){
    if(!$('looks').hidden){$('bLook').click();$('bLook').focus()}else{$('bViews').click();$('bViews').focus()}return;
   }
-  if (e.key === 'Escape') { e.preventDefault(); if(document.activeElement===$('search')){$('search').value='';renderList();canvas.focus()}else back(); return; }
-  if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') { e.preventDefault(); if(document.activeElement===$('search')){$('search').value='';renderList();canvas.focus()}else if(install.open){closeInstall();$('tsInstall').focus()}else back(); return; }
+  if (install.open || typing() || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key, done = () => e.preventDefault();
   if(!shortcuts&&/^[a-z]$/i.test(k))return;
   if(k==='/'){done();$('bFind').click()}
@@ -2424,6 +2729,7 @@ function frame() {
   if(holo&&!reduce.matches){U.uTime.value=t;dirty=true}
   if(rotating && !drag && !glide) turn(dt*14,0);
   if (t - linkAt > 0.3 && !pending) { linkAt = t; writeLink(); }
+  if (install.open) { glide = null; ov.dirty = false; return; }
   if (!renderer || W < 2) return;
   let active = false, moving = false;
   const k = reduce.matches ? 1 : 1 - Math.exp(-dt * 14);
@@ -2496,8 +2802,9 @@ requestAnimationFrame(frame);
 const toClient = (p) => { const r = canvas.getBoundingClientRect(), q = p.clone().project(camera); return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height]; };
 window.__app = {
   // Still: nothing glides or moves, the overlay is laid out and the address says what is on screen.
-  ready: () => hasDrawn, still: () => !glide && !pending && !ov.dirty && location.hash === linkOf(), state, iso, view, goal, home, docs: DOCS, pieces, piecesOf,
+  ready: () => hasDrawn || install.open, still: () => !glide && !pending && !ov.dirty && location.hash === linkOf(), state, iso, view, goal, home, docs: DOCS, pieces, piecesOf,
   select, inspect, endInspect, setFocus, stepPiece, setExplode, setSpread, setApart, setStep, stepBy, setGhost, keep, unkeep, showMe, hud, back, setTheme, homeView,
+  install, csvOf, openInstall, closeInstall, joints: INST.JOINTS,
   vesselIds: vessel ? vessel.parts.map(p => p.id) : [],
   linkOf, applyLink, boxOfPart, insets, toVerify, shipped: SHIPPED, sheetKey, phone: () => phone.matches,
   // Where a part (or one piece) is on the page, as client px: [x, y] of its box's centre, for clicks in scenarios.

@@ -314,3 +314,17 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
  #inspPanel .tabs:has(#tPart:not([hidden])) button[role=tab]{font-size:12px;letter-spacing:-.03em;padding-inline:0}}
 #inspBody .lawson .curve.inertial{stroke:var(--hi);stroke-dasharray:none;opacity:1}
 #inspBody .lawson .line-name{fill:var(--ink)}
+
+/* Install */
+.inst-j{overflow-wrap:anywhere}
+#instDoc .tw{overflow-x:auto}
+#instDoc [data-kit] table{min-width:655px}
+#instDoc [data-kit] th:first-child{width:24%}
+#instDoc [data-kit] :is(th,td):nth-child(5){white-space:nowrap;min-width:42px}
+#instDoc [data-kit] td:last-child{white-space:nowrap}
+#instDoc .mono{white-space:normal}
+#install .await{white-space:normal}
+@media print{
+ @page{background:white}
+ html.inst-open,html.inst-open body{color-scheme:light!important;background-color:white!important}
+}
