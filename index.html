@@ -2118,10 +2118,11 @@ function hideOverlay() { $('leader').setAttribute('visibility', 'hidden'); $('le
 function subPoint(sub){
   const r=canvas.getBoundingClientRect(),ins=insets();
   if(!renderer)return null;
-  for(let x=W-ins.r-3;x>1;x-=2)for(let y=ins.t+1;y<H-ins.b;y+=2){
+  // First a spot with some of the sub-part all round it, so the line does not end on the outline; then any spot.
+  for(const pad of [4,1])for(let x=W-ins.r-3;x>1;x-=2)for(let y=ins.t+1;y<H-ins.b;y+=2){
     const m=pixel(x,y);
     if(!m||m.userData.part!==iso.part||m.userData.sub!==sub)continue;
-    if(pixel(x-1,y)===m&&pixel(x,y+1)===m)return{x:r.left+x,y:r.top+y};
+    if([[-pad,0],[pad,0],[0,pad],[0,-pad]].every(([a,b])=>pixel(x+a,y+b)===m))return{x:r.left+x,y:r.top+y};
   }
   return null;
 }
@@ -2769,9 +2770,9 @@ function frame() {
       }
     }
   }
-  // The overlay hides the moment anything moves and is laid out again once everything has stopped.
+  // The overlay hides the moment anything moves and is laid out again once everything has stopped, after the draw,
+  // because it reads the picture that is on screen.
   if (active || moving) { if (ov.shown) hideOverlay(); ov.dirty = true; ov.at = t; }
-  else { if (ov.dirty && t - ov.at > 0.12) layoutOverlay(); describeView(); }
   if (active || moving || dirty) {
     dirty = false;
     // Lines inside a part fade as the view zooms out (full from twice the home zoom inward).
@@ -2786,6 +2787,7 @@ function frame() {
     hoverAt = null;
     if (dirty) { dirty = false; placeCamera(); draw(); }
   }
+  if (!active && !moving) { if (ov.dirty && t - ov.at > 0.12) layoutOverlay(); describeView(); }
 }
 
 // ---------- Start ----------

@@ -10,7 +10,7 @@ const swap = (s, a, b, label) => { const out = s.replace(a, () => b); if (out ==
 function transparent(html) {
   let h = swap(html.replace(/\r\n/g, '\n'), 'antialias: false, preserveDrawingBuffer: true', 'antialias: false, alpha: true, preserveDrawingBuffer: true', 'alpha renderer');
   h = swap(h, /function insets\(\)\s*\{[\s\S]*?\r?\n\}/, 'function insets() { return { l: 0, r: 0, t: 0, b: 0 }; }', 'insets');
-  h = swap(h, 'renderer.setRenderTarget(null); renderer.render(postScene, postCam);', 'renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(postScene, postCam);', 'clear');
+  h = swap(h, 'renderer.setRenderTarget(output); renderer.render(postScene, postCam);', 'renderer.setRenderTarget(output); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(postScene, postCam);', 'clear');
   // Colour is premultiplied in this pass: without a backdrop the page's own alpha is what is left.
   h = swap(h, 'vec3 bg = backgroundAt(px);\n        if (uHolo', 'vec3 bg = vec3(0.0);\n        if (uHolo', 'empty sky');
   h = swap(h, 'backgroundAt(px) * (1.0 - col.a) + col.rgb', 'col.rgb', 'glass');

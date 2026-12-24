@@ -30,11 +30,23 @@ The target also sits at its true size at the centre of the chamber. Zoom in to f
 | Chamber wall | H |
 | Find a part | / to search all four views |
 | Inspect a part | Select it, then I or double-click. Esc goes back one step |
-| Take a part apart | T while inspecting |
+| Take a part apart | T while inspecting, then Step or the arrows beside it |
+| Keep a sheet of data | Click a sub-part. Drag the sheet by its bar, L to tidy, Z to zoom to the sub-part |
+| Magnify on a phone | Hold a finger still. More holds the other controls |
+| Compare with other machines | Lawson tab |
+| List the joints, print or export them | Install |
 | Step through the pieces | Comma and period |
 | Share a view | Copy link |
 
 Good places to start: **Final optics assemblies** and T for the optics in the order the light meets them, and **Fuel capsule** and T for the layers of the capsule.
+
+## Lawson chart
+
+The chart places shot N210808 beside four other machines. It has two ignition lines, because the word "time" means two things. Magnetic machines use the energy confinement time. NIF uses the measured burn duration, 8.9 × 10⁻¹¹ s for this shot. Read each point against the line of its own family. Both lines are calculated from the formulas in the source paper, and `checks/lawson.mjs` repeats the calculation. The paper gives no point for later NIF shots.
+
+## Install
+
+Install lists the eight joints that open in this drawing, with the numbers drawn. It is not a procedure. Fasteners, seals, torques, limits and stock read "Awaiting owner data". The capsule has no joint: its layers are grown or frozen onto each other. The target positioners and instrument manipulators have none either, because they are drawn as fixed assemblies.
 
 ## What is true and what is a drawing
 
@@ -98,7 +110,16 @@ node checks/sphere.mjs
 node checks/geometry.mjs
 ```
 ```powershell
+node checks/lawson.mjs
+```
+```powershell
 node checks/check.mjs . checks/smoke.json out/smoke
+```
+
+The features every machine in the hub shares:
+
+```powershell
+node checks/check.mjs . checks/parity.json out/parity
 ```
 
 The same main suite against the one-file copy:
@@ -110,13 +131,13 @@ node checks/pack.mjs; node checks/check.mjs . checks/offline.json out/offline
 The wider matrix of window sizes, themes, contrast and deep links. In Windows PowerShell 5.1 run it from Git Bash, because `>` there writes a byte order mark.
 
 ```bash
-node checks/gate/matrix.mjs --quick --numbered-ok --themes lab,greyscale,blueprint,dark --states "home;cut:A.setMode('cut');target:A.setStage('target');path:A.setStage('path');facility:A.setStage('facility');inspect:A.inspect('foa');apart:A.setApart(true)" --links "#part=foa&apart=1;#part=capsule&apart=1;#stage=target&cut=1&theme=dark;#hide=vessel&cut=1&theme=blueprint" > out/gate.json
+node checks/gate/matrix.mjs --quick --numbered-ok --themes lab,greyscale,blueprint,dark --states "home;cut:A.setMode('cut');target:A.setStage('target');path:A.setStage('path');facility:A.setStage('facility');inspect:A.inspect('foa');apart:A.setApart(true);sheets:A.keep('4 focus lenses');chart:A.endInspect(),document.getElementById('tChart').click()" --links "#part=foa&apart=1;#part=capsule&apart=1;#stage=target&cut=1&theme=dark;#hide=vessel&cut=1&theme=blueprint" > out/gate.json
 node checks/check.mjs . out/gate.json out/gate
 ```
 
 `--numbered-ok` is right here: the port numbers are NIF's own.
 
-Counts on 23 December 2026: data 9 sections, main suite 226, gate matrix 845, one-file copy 82, real input 34, all without failures.
+Counts on 24 December 2026: data 9 sections, chart 6, shared features 68, main suite 228, gate matrix 1,077, one-file copy 82, real input 52, all without failures. The gate matrix leaves out Install, because Install replaces the 3D view on purpose. Its text size, quantities, links and print pack are in the real input suite.
 
 Bugs found in review, replayed with real clicks, keys and links. The touch cases use synthetic pointer events. Also from Git Bash:
 

@@ -314,6 +314,7 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
  #inspPanel .tabs:has(#tPart:not([hidden])) button[role=tab]{font-size:12px;letter-spacing:-.03em;padding-inline:0}}
 #inspBody .lawson .curve.inertial{stroke:var(--hi);stroke-dasharray:none;opacity:1}
 #inspBody .lawson .line-name{fill:var(--ink)}
+#inspBody .lawson{margin-bottom:18px}
 
 /* Install */
 .inst-j{overflow-wrap:anywhere}
@@ -324,7 +325,12 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
 #instDoc [data-kit] td:last-child{white-space:nowrap}
 #instDoc .mono{white-space:normal}
 #install .await{white-space:normal}
+#install :is(.inst-grp legend small,.inst-j .id,.await,.is-sheet .mono,.is-sheet .small,.ev,.is-status,.inst-status){font-size:12px}
 @media print{
  @page{background:white}
  html.inst-open,html.inst-open body{color-scheme:light!important;background-color:white!important}
+}
+@media(max-width:660px){
+ #instDoc [data-joint] :is(th,td){padding-inline:3px}
+ #install [data-joint] .await{padding-inline:3px}
 }

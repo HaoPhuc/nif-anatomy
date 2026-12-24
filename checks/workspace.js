@@ -51,5 +51,5 @@ await ask('beam path');ok(A.state.stage==='path','a typed command opens a scale 
 await ask('inspect fuel capsule');ok(A.iso.part==='capsule','a typed command inspects a part');if(by('dialog').open)click('closeDialog');
 A.setApart(true);await settle();
 click('bSheets');A.keep('Fuel ice');await settle();
-ok(document.querySelector('#record .sheet')?.offsetWidth>0,'keeping a sheet brings the sheet back into view');
+ok(document.querySelector('#sheets .sheet')?.offsetWidth>0,'keeping a sheet brings the sheet back into view');
 return out;

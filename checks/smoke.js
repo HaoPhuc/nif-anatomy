@@ -79,10 +79,10 @@ const ln = document.getElementById('leader');
 ok(ln.getAttribute('visibility') === 'visible', 'a kept sheet gets one leader line once the view is still');
 const end = [+ln.getAttribute('x2'), +ln.getAttribute('y2')], hit = A.pickAt(end[0], end[1]);
 ok(hit && hit.sub === '2 polarisation rotators', `the leader ends on the sub-part itself (${hit ? hit.sub : 'nothing'})`);
-// The record's title and the kept sheet's header are both in view after the panel scrolled to the sheet.
+// The record stays in the inspector. A kept sheet sits beside the part, on the diagram.
 const pr = document.getElementById('inspBody').getBoundingClientRect(), vis = { left: pr.left, right: pr.right, top: Math.max(pr.top, 0), bottom: Math.min(pr.bottom, innerHeight) };
 const h2 = document.querySelector('#record h2').getBoundingClientRect(), sh = document.querySelector('.sheet header').getBoundingClientRect();
-ok(inside(h2, vis, 1) && inside(sh, vis, 1) && sh.top >= h2.bottom, `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, not under each other`);
+ok(inside(h2, vis, 1) && inside(sh, document.querySelector('canvas').getBoundingClientRect(), 1) && sh.right <= pr.left, `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, not under each other`);
 const bare = D.PARTS.flatMap((p) => [...new Set(A.piecesOf.get(p.id).flatMap((pc) => pc.userData.meshes.map((m) => m.userData.sub)))].filter((sub) => !A.sheetKey(p.id, sub)).map((sub) => p.id + '|' + sub));
 ok(!bare.length, `every drawn sub-part finds its sheet through SUBMAP (${bare.join(', ') || 'all'})`);
 const rec = document.getElementById('record').textContent;
@@ -113,4 +113,8 @@ ok(document.getElementById('looks').hidden && document.activeElement===cube,'Esc
 A.applyLink(location.hash.replace(/theme=\w+/, 'theme=drawing')); await settle();
 ok(document.documentElement.dataset.theme==='lab','legacy drawing links restore Colour');
 ok(localStorage.getItem('anatomy-theme') === 'lab', 'the selected theme is remembered');
+const beside=A.screenRectOf('foa');
+ok(inside(beside,freeRect(),2),'the open piece fits beside the kept sheet '+fmt(beside));
+document.getElementById('bSheets').click();await settle();
+ok(A.iso.pins.includes('2 polarisation rotators')&&document.getElementById('hud').hidden,'Sheets releases the drawing space and keeps the pin');
 return out;
