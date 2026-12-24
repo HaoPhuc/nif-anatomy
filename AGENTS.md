@@ -21,6 +21,8 @@ A static, interactive 3D anatomy of the National Ignition Facility. `index.html`
 | No magnet, torus or field groups | NIF has no magnetic confinement |
 | Conflicting sources are listed, not averaged | See "Where sources disagree" in the README |
 | Lawson point is shot N210808 | The source paper gives no values for later shots |
+| Two ignition lines on the Lawson chart | Magnetic machines use the energy confinement time, NIF the burn duration |
+| Install lists only joints that open in the drawing | The capsule layers, positioners and manipulators have no drawn joint |
 
 ## How it fits together
 
@@ -36,13 +38,14 @@ Scripts load in this order: `ports.js`, `sphere.js`, `data.js`, `machine.js`, th
 When you change something:
 
 - A new sub-part needs a sheet in `data.js`.
+- `LAWSON` and `INSTALL` in `data.js` feed the chart and the joint list. Unknown joint hardware stays "Awaiting owner data".
 - A size changed in `machine.js` must also change in `data.js`. The checks do not catch every mismatch.
 - Colours must work in all four themes, at 1440 and 390 px. Look at settled screenshots yourself.
 - A fixed page bug gets a case in `checks/input.mjs`.
 
 ## Checks
 
-Run these three after any change:
+Run these four after any change:
 
 ```powershell
 node checks/check-data.mjs ports.js data.js --cite-file index.html --release
@@ -53,7 +56,10 @@ node checks/sphere.mjs
 ```powershell
 node checks/geometry.mjs
 ```
+```powershell
+node checks/lawson.mjs
+```
 
-Then the browser suites from the README, one at a time. Parallel browser runs give false failures. `NIF.html` is a generated copy and is not in git: rebuild it with `node checks/pack.mjs` before the offline suite.
+Then the browser suites from the README, one at a time. `checks/parity.json` tests the features that every machine in the hub shares. Parallel browser runs give false failures. `NIF.html` is a generated copy and is not in git: rebuild it with `node checks/pack.mjs` before the offline suite.
 
 `node hub/render.mjs` patches `index.html` in memory by matching text in it. Run it again after viewer changes and look at the pictures.
