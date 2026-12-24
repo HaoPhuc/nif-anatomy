@@ -180,6 +180,7 @@
         <div class="tabs" role="tablist" aria-label="Inspector">
           <button type="button" role="tab" id="tMachine" aria-selected="true" aria-controls="inspBody treePanel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12.5" rx="1.5"/><path d="M6 1.5h4v2H6zM5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>Components <span id="partTotal"></span></button>
           <button type="button" role="tab" id="tRun" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5h4M6.8 1.5v4.4L3 12.6a1.3 1.3 0 0 0 1.1 1.9h7.8a1.3 1.3 0 0 0 1.1-1.9L9.2 5.9V1.5M4.6 10h6.8"/></svg>Run guide</button>
+          <button type="button" role="tab" id="tChart" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1.5v12.5h12.5M4.5 11l3-3.5 2.5 1.5 3.5-5"/></svg>Lawson</button>
           <button type="button" role="tab" id="tPart" aria-selected="false" aria-controls="inspBody" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg>Part record</button>
         </div>
         <button type="button" id="toDiagram">↑ Diagram</button>
@@ -281,6 +282,7 @@ function showDialog(sources){
  ['Choose a component','Press / to search all four views. Select to read the record. Double-click, press I or use the arrow in the list to inspect. On a phone scroll down to the record and tap Diagram to return.'],
  ['Separate the parts','E toggles the exploded view. In inspection use comma and period to cycle pieces and G for the ghost. Press T for a breakdown where available. Use [ and ] to adjust spread.'],
  ['Inside a final optics assembly','Inspect the final optics assemblies and press T. One assembly opens and its optics separate along the beam, in the order the light meets them.'],
+ ['Lawson chart','The Lawson tab places one NIF shot beside magnetic machines and explains how to compare them.'],
  ['Sheets and links','Hover to preview. Select a sub-part to keep its sheet beside the part. Drag a sheet by its bar, or resize it at the corner. Press Z to zoom to a sub-part and L to tidy. On a phone the sheets sit in a drawer at the bottom, and More holds the other controls. Hold a finger still for a magnifier. Use × to close a sheet. Esc goes back one level. Copy link saves the current view. Local links require the same files.']
  ])body.append(el('h3','',title),el('p','',desc));
  }
@@ -1630,15 +1632,48 @@ function overview(){
  link.onclick=e=>{e.preventDefault();setStage(there?'chamber':'target',{zoom:true});collapsePanel()};
  box.querySelector('.chamber-art').innerHTML=chamberArt;
 }
+function refLinks(p,refs){for(const id of refs){const a=chip(id);a.className='ref';a.textContent=id;p.append(' ',a)}}
+// The Lawson chart: triple product against ion temperature, both logarithmic. Every point comes from DOCS.LAWSON.
+function lawsonPane(box){
+ const L=DOCS.LAWSON;
+ box.append(el('h2','','Place on the Lawson chart'),el('p','',L.lead));
+ const w=360,h=300,m={l:48,r:12,t:14,b:42},lg=Math.log10;
+ const [tx0,tx1]=L.t.map(lg),[ny0,ny1]=L.n.map(lg);
+ const X=t=>m.l+(lg(t)-tx0)/(tx1-tx0)*(w-m.l-m.r),Y=n=>h-m.b-(lg(n)-ny0)/(ny1-ny0)*(h-m.t-m.b);
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ const put=(tag,at,text)=>{const e=document.createElementNS(ns,tag);for(const k in at)e.setAttribute(k,at[k]);if(text!=null)e.textContent=text;svg.append(e);return e};
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('class','lawson');svg.setAttribute('role','img');
+ svg.setAttribute('aria-label','Triple product against ion temperature on logarithmic axes. '+L.points.map(p=>p.name+': '+p.t+' keV, '+p.n.toExponential(1)+' keV s per cubic metre').join('. ')+'.');
+ const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+ for(let e=Math.ceil(ny0);e<=ny1;e++){const y=Y(10**e);put('line',{class:'grid',x1:m.l,x2:w-m.r,y1:y,y2:y});if((e-Math.ceil(ny0))%2===0)put('text',{x:m.l-6,y:y+4,'text-anchor':'end'},'10'+sup(e))}
+ for(const t of [.01,.1,1,10,100].filter(t=>t>=L.t[0]&&t<=L.t[1])){put('line',{class:'grid',x1:X(t),x2:X(t),y1:m.t,y2:h-m.b});put('text',{x:X(t),y:h-m.b+19,'text-anchor':'middle'},String(t))}
+ put('text',{x:(m.l+w-m.r)/2,y:h-4,'text-anchor':'middle'},'Ion temperature (keV)');
+ for(const c of L.curves){
+  put('path',{class:'curve '+c.id,d:c.points.map(([t,n],i)=>(i?'L':'M')+X(t).toFixed(1)+' '+Y(n).toFixed(1)).join('')});
+  put('text',{class:'line-name',x:X(c.label[1]),y:Y(c.label[2])},c.label[0]);
+ }
+ for(const p of L.points){
+   const c=put('circle',{class:'pt '+p.kind,cx:X(p.t),cy:Y(p.n),r:p.kind==='own'?6:4});
+   const tip=document.createElementNS(ns,'title');tip.textContent=p.name+' · '+p.t+' keV · '+p.n.toExponential(1)+' keV s m⁻³';c.append(tip);
+   const [dx,dy,anchor]=p.at||[9,4,'start'];
+   put('text',{class:p.kind,x:X(p.t)+dx,y:Y(p.n)+dy,'text-anchor':anchor},p.name);
+ }
+ box.append(el('p','axis-note','Triple product nᵢTᵢτ (keV s m⁻³)'),svg);
+ const rows=L.points.map(p=>[p.name+' · '+p.what,p.t+' keV · '+p.n.toExponential(1).replace(/e\+?(\d+)/,(_,e)=>' × 10'+sup(e))+' keV s m⁻³',p.tag]);
+ for(const c of L.curves)rows.push([c.name,c.what,c.tag]);
+ box.append(specTable(rows));
+ for(const [t,refs] of L.notes){const p=withTerms(t);refLinks(p,refs);box.append(p)}
+}
 function showPane(tab){
  ov.dirty=true;hideOverlay();
  const machine=tab==='machine',box=$('inspBody');
  $('inspPanel').dataset.tab=tab;
- for(const id of ['Machine','Run','Part'])$('t'+id).setAttribute('aria-selected',tab===id.toLowerCase());
+ for(const id of ['Machine','Run','Chart','Part'])$('t'+id).setAttribute('aria-selected',tab===id.toLowerCase());
  $('tPart').hidden=!state.select&&!iso.part;
  $('treePanel').hidden=$('keyFigs').hidden=!machine;
  if(machine)overview();
  else if(tab==='part')box.replaceChildren(record);
+ else if(tab==='chart'){box.replaceChildren();lawsonPane(box)}
  else{
   box.innerHTML='<h2>Run guide</h2><p>Follow the light from the laser bays to the fuel. Each step opens its own view and scale.</p>';
   const open=(id)=>{if(iso.part)endInspect();setStage(id);select(null)};
@@ -1681,6 +1716,7 @@ function reference(){
  }
  box.append(el('h2','','Sub-parts'));
  for(const [key,d] of Object.entries(DOCS.SUBDOCS)){const names=[...new Set(Object.entries(DOCS.SUBMAP).filter(([,v])=>v===key).map(([k])=>DOCS.PARTS.find(p=>p.id===k.split('|')[0]).name))];box.append(el('h3','',names.join(' and ')+': '+d.title),specTable(d.rows||[]),el('p','',d.note||''))}
+ box.append(el('h2','','Lawson chart'),el('p','',DOCS.LAWSON.lead),specTable([...DOCS.LAWSON.points.map(p=>[p.name+' · '+p.what,p.t+' keV · '+p.n.toExponential(1)+' keV s per cubic metre',p.tag]),...DOCS.LAWSON.curves.map(c=>[c.name,c.what,c.tag])]),...DOCS.LAWSON.notes.map(([t])=>el('p','',t)));
  box.append(el('h2','','Not drawn'));
  for(const [name,why,t] of DOCS.NOT_DRAWN){const row=el('p','',name+': '+why+' ');row.append(chip(t));box.append(row)}
  box.append(el('h2','','Sources'));
@@ -1725,7 +1761,7 @@ function initWorkspace(){
   const card=el('div','machine-figure'),v=el('b','value',num);v.append(el('small','',unit?' '+unit:''));
   card.title=label+' · '+tag;card.append(v,el('span','figure-label',label),el('span','figure-detail',tag));card.insertAdjacentHTML('beforeend',marks[i%marks.length]);$('kfRow').append(card);
  }
- $('tMachine').onclick=()=>showPane('machine');$('tPart').onclick=()=>showPane('part');$('tRun').onclick=()=>showPane('run');
+ $('tMachine').onclick=()=>showPane('machine');$('tPart').onclick=()=>showPane('part');$('tRun').onclick=()=>showPane('run');$('tChart').onclick=()=>showPane('chart');
  $('bFind').onclick=()=>{fold('insp',false);showPane('machine');$('search').focus();$('search').scrollIntoView({block:'nearest'})};
  $('toDiagram').onclick=()=>window.scrollTo(0,0);
  $('tHelp').onclick=()=>showDialog(false);
@@ -1794,7 +1830,7 @@ function setupInput(){
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   const input=el('input');input.type='search';input.placeholder='Inspect fuel capsule';input.setAttribute('aria-label','Viewer command');
   const run=el('button','primary','Run'),listen=el('button','','Listen'),note=el('p');
-  const actions={home:'bHome',beams:'beamSwitch',cutaway:'bCut',explode:'bExplode',ghost:'bGhost',done:'bDone','take apart':'bApart','zoom in':'bZoomIn','zoom out':'bZoomOut'};
+  const actions={home:'bHome',beams:'beamSwitch',cutaway:'bCut',explode:'bExplode',ghost:'bGhost',done:'bDone','take apart':'bApart','zoom in':'bZoomIn','zoom out':'bZoomOut','lawson chart':'tChart','run guide':'tRun'};
   const execute=()=>{
    const q=input.value.toLowerCase().replace(/[.!?]/g,'').trim();
    const part=q.replace(/^(inspect|show|select|open) (the )?/,'');

@@ -343,8 +343,36 @@
     ['Short-pulse beamlines (ARC)', 'A separate system that uses two beams of quad Q35T.', 'S12']
   ];
   const HEADLINE = [['Laser beams', '192', 'S2'], ['Chamber inside diameter', '10 m', 'S1'], ['Design laser energy', '1.8 MJ', 'S13'], ['Highest fusion yield', '8.6 MJ', 'S21']];
-  // N210808 is the last NIF shot for which the paper gives Lawson parameters.
-  const LAWSON = { shot: 'N210808', date: '2021-08-08', Ti_keV: 10.9, nTau_m3s: 1.4e21, nTTau_keVm3s: 1.6e22, source: 'S22' };
+  // The Lawson chart. Times in S22: the energy confinement time for magnetic machines, the measured burn duration for
+  // inertial ones. So each family has its own ignition curve. Both are calculated here, and checks/lawson.mjs repeats that.
+  // N210808 is the last NIF shot for which the paper gives a triple product.
+  const LAWSON = {
+    shot: 'N210808', date: '2021-08-08', burn_s: 8.9e-11, nTau_m3s: 1.4e21,
+    lead: 'Temperature runs across and the triple product runs up: density × temperature × time. NIF and magnetic machines both fit on this chart, but each has its own ignition line.',
+    t: [1, 100], n: [1e19, 1e23],
+    curves: [
+      { id: 'inertial', name: 'Ignition line, inertial', label: ['Inertial ignition', 6.6, 5e22], tag: ['derived', 'S22'], phi: 1.4, theta: 0.93,
+        what: 'For NIF and other implosions. 12 T² × 2φ/θ ÷ (reaction rate × alpha energy), with φ = 1.4 and θ = 0.93',
+        points: [[3, 4.95e22], [4, 2.75e22], [5, 1.88e22], [6, 1.45e22], [7, 1.2e22], [8, 1.06e22], [10, 9.03e21], [12, 8.46e21], [14, 8.36e21], [17, 8.73e21], [20, 9.48e21], [25, 1.13e22], [30, 1.38e22], [40, 2.05e22], [50, 2.97e22], [70, 5.63e22]] },
+      { id: 'magnetic', name: 'Ignition line, magnetic', label: ['Magnetic ignition', 24, 2.1e21], tag: ['derived', 'S22'],
+        what: 'For tokamaks and stellarators. 3 T² ÷ (reaction rate × alpha energy ÷ 4 − X-ray losses), for a clean and even plasma',
+        points: [[4.6, 3.64e22], [5, 1.64e22], [6, 7.55e21], [7, 5.26e21], [8, 4.24e21], [10, 3.35e21], [12, 3.04e21], [14, 2.95e21], [17, 3.04e21], [20, 3.28e21], [25, 3.9e21], [30, 4.74e21], [40, 7.03e21], [50, 1.02e22], [70, 1.94e22], [100, 4.22e22]] }
+    ],
+    points: [
+      { name: 'NIF N210808', what: 'inertial, 8 August 2021', t: 10.9, n: 1.6e22, tag: 'S22', kind: 'own', at: [0, -12, 'middle'] },
+      { name: 'Z machine', what: 'inertial with a magnetic field, 2018', t: 2.6, n: 1.1e21, tag: 'S22', kind: 'ref' },
+      { name: 'JET', what: 'magnetic, tokamak, 1991', t: 18.6, n: 6.1e20, tag: 'S22', kind: 'ref', at: [-8, 4, 'end'] },
+      { name: 'TFTR', what: 'magnetic, tokamak, 1995', t: 43, n: 7.9e20, tag: 'S22', kind: 'ref' },
+      { name: 'W7-X', what: 'magnetic, stellarator, 2017', t: 3.5, n: 6.2e19, tag: 'S22', kind: 'ref' }
+    ],
+    notes: [
+      ['How to compare. The word “time” means two things here. In a magnetic machine it is how long the plasma keeps its heat. At NIF it is how long the burn lasts: 8.9 × 10⁻¹¹ s for this shot. Read each point against the line of its own family.', ['S22']],
+      ['Why such a short time is enough. The fuel is extremely dense. 1.4 × 10²¹ ÷ 8.9 × 10⁻¹¹ gives about 1.6 × 10³¹ ions per cubic metre. That is almost 400 billion times the 4.1 × 10¹⁹ of the JET point.', ['S22']],
+      ['Temperatures differ too. The NIF value is an average over the burn. The JET and TFTR values belong to the centre of the plasma.', ['S22']],
+      ['What the point shows. N210808 was the first NIF shot above the inertial line. The fuel heated itself, but it did not yet release more energy than the laser delivered. Shot N221204 did that in December 2022.', ['S22', 'S14']],
+      ['Why later shots are missing. The paper stops at N210808. A stronger burn pushes the fuel apart sooner, so the triple product falls while the yield rises.', ['S22']]
+    ]
+  };
   const VESSEL_VIEW = { label: 'Chamber wall', parts: ['shell', 'shield', 'firstWall'] };
   root.MACHINE_DOCS = { VESSEL_VIEW, STAGES, SOURCES, GROUPS, PARTS, JOINS, ORDER, SUBMAP, SUBDOCS, GLOSSARY, NOT_DRAWN, HEADLINE, LAWSON };
 })(typeof window !== 'undefined' ? window : globalThis);
